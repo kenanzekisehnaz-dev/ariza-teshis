@@ -27,9 +27,11 @@ const GOZ_EK=[
 ["curuk","Akü tarafında çürük yumurta kokusu var","s",{"sarj-yuksek":1,"aku-dengesiz":.5},"kükürt kaynama"],
 ["tikirti","Sigorta kutusundan sürekli tıkırtı geliyor","s",{},"röle titriyor çıtırtı",["yol","saha"]],
 ["marsta-kararma","Marşa basınca bütün ışıklar kararıyor veya sönüyor","b",{"mars-tikirti":.6},"farlar sönüyor",["yol","saha"]],
+["n-yok","Vites boşta ama ekranda N veya boş vites işareti görünmüyor","e",{},"nötr boş konum vites göstergesi",["yol","saha"]],
+["park-yok","El freni çekili ama park freni ikazı yanmıyor","e",{},"el freni lambası",["yol","saha"]],
 ["saat","Saat veya radyo ayarı kendiliğinden sıfırlanıyor","b",{},"hafıza",["yol","saha"]]];
 // Aynı fiziksel parçanın farklı bölümlerdeki adları tek kimlikte birleşir. Değer dizi ise o sebep, sayılan sebeplerin sonucudur.
-const AYNI={akubos:["aku"],akuzayif:["aku"],akubozuk:["aku"],anabes:["anasig"],sarjsase:["motorsase"],kontak:["kontakt"],ecubes:["ubes"],sarjdusuk:["kayis","regulator","alternator","bplus"],sarjyuksek:["regulator","sens"],krank:["sensor|krank sensörü","ssoket|krank sensörü"],onisit:["buji","irole","isig","ikum"],elbasinc:["havadusuk"],havaeksik:["havadusuk"]};
+const AYNI={...IZIN_IST,akubos:["aku"],akuzayif:["aku"],akubozuk:["aku"],anabes:["anasig"],sarjsase:["motorsase"],kontak:["kontakt"],ecubes:["ubes"],sarjdusuk:["kayis","regulator","alternator","bplus"],sarjyuksek:["regulator","sens"],krank:["sensor|krank sensörü","ssoket|krank sensörü"],onisit:["buji","irole","isig","ikum"],elbasinc:["havadusuk"],havaeksik:["havadusuk"]};
 const AYNI_B={"gercek@hava-basinc":"havadusuk","gercek@hid-seviye":"hfiltre","gercek@su-seviye":"sueksik","anahtar@uzun-iki":"anahtar|far","anahtar@kisa-iki":"anahtar|far","anahtar@far-hic":"anahtar|far"};
 // Yalnız birden çok gözlemi bağlamak için var olan ortak sebepler
 Object.assign(SEBEP,{
@@ -40,7 +42,7 @@ Object.assign(SEBEP,{
  sagon:{a:"Sağ ön lamba grubunun ortak soketi veya şasesi kötü",h:"Soket",n:"Aynı köşedeki lambalar çoğunlukla tek soketten ve tek şaseden beslenir. O nokta bozulunca hepsi birden etkilenir.",k:"Grubun soketini aç, pas ve erime ara. Lambalar açıkken soketin şase ucu ile akü eksisi arasını ölç.",o:"Soketi ve şase ucunu temizle veya değiştir."},
  solarka:{a:"Sol arka lamba grubunun ortak soketi veya şasesi kötü",h:"Soket",n:"Arka stop, park, sinyal ve geri lambası aynı grubun içindedir ve şaseyi paylaşır.",k:"Grubun soketini aç, pas ara. Lambalar açıkken şase ucu ile akü eksisi arasını ölç.",o:"Soketi ve şase ucunu temizle veya değiştir."},
  sagarka:{a:"Sağ arka lamba grubunun ortak soketi veya şasesi kötü",h:"Soket",n:"Arka stop, park, sinyal ve geri lambası aynı grubun içindedir ve şaseyi paylaşır.",k:"Grubun soketini aç, pas ara. Lambalar açıkken şase ucu ile akü eksisi arasını ölç.",o:"Soketi ve şase ucunu temizle veya değiştir."}});
-const YEREL=new Set("ampul ampul2 modul sigorta kisa soket sase kablo kabloort ortak kontrol anahtar role roleyap artikisa titresim yanlisampul parcakisa asiriyuk sartyok parca".split(" "));
+const YEREL=new Set("izinunite ampul ampul2 modul sigorta kisa soket sase kablo kabloort ortak kontrol anahtar role roleyap artikisa titresim yanlisampul parcakisa asiriyuk sartyok parca".split(" "));
 // Ortak sebep hangi gözlemi ne kuvvette açıklar (0-1). t: devre içindeki yeri, ölçüm yanıtları buna göre uygulanır (bes: besleme, sas: şase, veri: haberleşme)
 const KONTAKLI={"silecek-yok":.45,camsuyu:.4,"fan-yok":.45,"gos-acilmiyor":.6,"sinyal-hepsi":.45,"geri-iki":.35,"klima-devrede-degil":.35,cam:.35,"gunduz-iki":.35,"geri-ikaz":.3,kamera:.3,"emn-hidrolik":.3,"abs-ikaz":.25,"sarj-lamba-yok":.3,koltuk:.2,ayna:.3,"hid-atasman":.2,priz:.2,radyo:.3,"stop":.3,"can-tek":.2};
 const KUTULU={...KONTAKLI,"korna-yok":.35,"kabin":.3,"tepe":.3,"calisma-hepsi":.35,"far-hic":.35,"kisa-iki":.25,"uzun-iki":.25,"park-iki":.3,"stop-iki":.3,priz:.35,radyo:.35,kilit:.3,"ust-yok":.2,pto:.15};
@@ -49,6 +51,7 @@ const ZAYIF={"hepsi-soluk":.85,"marsta-kararma":.9,"gos-hepsi":.35,"can-cok":.4,
 const SARJ={"hepsi-soluk":.7,"aku-bosaliyor":.8,"mars-yavas":.6,"mars-tikirti":.5,"marsta-kararma":.5,"gos-hepsi":.3,"can-cok":.35,"abs-ikaz":.3,"sarj-lamba":.9,"sarj-dusuk":.95,"silecek-yavas":.3,"korna-ciliz":.25,vites:.15,"ariza-lamba":.2,"mars-ses-yok":.3,"mars-tik":.4};
 Object.assign(ZAYIF,{"dorse-karisik":.15});Object.assign(SARJ,{"dorse-karisik":.15});
 const ACIKLA={
+ vkol:{o:{"n-yok":.5}},vsensor:{o:{"n-yok":.5}},panel:{o:{"n-yok":.4,"park-yok":.5}},
  aku:{t:"bes",o:ZAYIF},kutup:{t:"bes",o:{...ZAYIF,saat:.8,"stop":.4,"sarj-oynak":.6,"guc-gidip":.9,yanik:.2}},
  anasase:{t:"sas",o:{"dorse-karisik":.3,"hepsi-soluk":.7,"gos-hepsi":.5,karisik:.5,"can-cok":.45,"silecek-yavas":.4,"korna-ciliz":.4,titrek:.4,"mars-yavas":.45,"mars-tik":.4,"marsta-kararma":.6,"far-soluk-tek":.2,"fan-yok":.15,"abs-ikaz":.25,tikirti:.3,saat:.2}},
  motorsase:{t:"sas",o:{"gos-hepsi":.35,"hararet-yuksek":.35,"yag-basinc":.25,"isi-zor":.35,gec:.3,"marsta-kararma":.2,"can-cok":.3,"sarj-lamba":.4,"hararet-dusuk":.3}},
@@ -76,6 +79,7 @@ const ACIKLA={
  dpfdolu:{o:{cekmiyor:.7,"fan-surekli":.1,"egzoz-isi":.3}},
  solon:{o:{"uzun-sol":.5,"kisa-sol":.5,"park-sol":.4,"gunduz-sol":.45,"onsis-sol":.15,"far-soluk-tek":.4}},sagon:{o:{"uzun-sag":.5,"kisa-sag":.5,"park-sag":.4,"gunduz-sag":.45,"onsis-sag":.15,"far-soluk-tek":.4}},
  solarka:{o:{"stop-sol":.55,"geri-sol":.5,"sinyal-tek":.3,karisik:.7,"sinyal-hizli":.3}},sagarka:{o:{"stop-sag":.55,"geri-sag":.5,"sinyal-tek":.3,karisik:.7,"sinyal-hizli":.3}}};
+for(const k in IZIN_ACIKLA)ACIKLA[k]={...ACIKLA[k],o:{...ACIKLA[k]?.o,...IZIN_ACIKLA[k].o}}; // emniyet haritasından türeyen bağlar
 delete ACIKLA.termotik;delete ACIKLA.eanahtar;delete ACIKLA.evalf;
 // Ortak sebepleri doğrudan sınayan sorular: [soru, sorunun asıl belirtisi]
 const KOK_SORU=[["akuolc","mars-yavas"],["kutupgev","guc-gidip"],["sarjolc","sarj-dusuk"],["kayisbak","sarj-dusuk"],["devirle","sarj-yuksek"],["anasasekayip","guc-gidip"],["eksikayip","mars-yavas"],["uc15","guc-kontak"],["kroledegis","guc-kontak"],["grupsigbak","guc-grup"],["kutugoz","guc-grup"],["canohm","can-cok"],["canvolt","can-cok"],["canek","can-cok"],["cansokbak","can-cok"],["canayir","can-cok"],["pompa","mars-doner"],["hyag","hid-yavas"],["acolc","sarj-dusuk"],["bolc","sarj-dusuk"]];
@@ -83,6 +87,7 @@ yeniSoru("gsupur","Motor çalışınca farlar belirgin parlıyor mu?","Motor ça
 yeniSoru("ghava","Hava göstergesi normal basınca kadar doluyor ve motor durunca basıncı koruyor mu?","Fren, vites, koltuk ve süspansiyon aynı havayı kullanır.",[["Dolmuyor veya düşüyor",{kalan:["elbasinc"]},"Ortak hava basıncı düşük."],["Doluyor ve koruyor",{ele:["elbasinc"]},"Hava basıncı normal."],["Bakamıyorum",{},""]]);
 yeniSoru("gsu","Motor tamamen soğukken soğutma suyu seviyesi normal mi?","Su eksikse hararet, kalorifer ve seviye ikazı birlikte etkilenir.",[["Eksik",{kalan:["sueksik"]},"Su gerçekten eksik."],["Normal",{ele:["sueksik"]},"Su seviyesi yeterli."]],{n:"Sıcak motorda kapağı açma, basınçlı buhar yakar."});
 yeniSoru("gkose","Yanmayan lambaların bulunduğu grubun ortak soketi ve şase ucu nasıl görünüyor?","Aynı köşedeki lambalar soketi ve şaseyi paylaşır.",[["Paslı, erimiş veya gevşek",{cok:["solon","sagon","solarka","sagarka"]},"Köşenin ortak bağlantısı kötü."],["Temiz ve sıkı",{azal:["solon","sagon","solarka","sagarka"]},"Ortak bağlantı gözle sağlam."]]);
+KOK_SORU.push(["ih_notr","pto"],["io_notr","pto"],["io_park","pto"]);
 KOK_SORU.push(["gsupur","mars-yavas"],["ghava","el-freni-ikaz"],["gsu","su-seviye"],["gkose","uzun-sol"]);
 SEBEP.havadusuk.yalniz=["ghava","sgercek","elbas"];
 // Ne zaman oluyor? Koşul, devredeki yere (halka) veya tek tek sebeplere çarpan verir. Tahmindir, hiçbir sebebi elemez.

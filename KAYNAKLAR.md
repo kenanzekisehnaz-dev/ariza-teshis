@@ -29,11 +29,21 @@ Kontrol tarihi: 31.12.2026. Üreticinin kendi değeri her zaman bunlardan önce 
 | 12 V röle bobini 50-120 Ω | O'Reilly Auto Parts | Derse eklendi |
 | Multimetre yuvaları: siyah COM, volt ve ohm VΩ, akım ayrı A yuvası (10 A) | Fluke | Temel derse eklendi |
 | Röle tezgah testi: boşta 30-87 açık, 85-86'ya 12 V verilince tık ve 30-87 kapalı | NAPA | Röle dersine eklendi |
+| PTO izni: vites boşta değilse, park freni bırakılırsa veya debriyaja basılırsa PTO kapanır | Peterbilt gövde modülü kılavuzu | Emniyet haritasına işlendi (src/veri-izin.js). Kilitler araca göre açılıp kapatılabilir |
+| PTO izni: motor ve çıkış devri sınır içinde olmalı | Allison MD 3060 | Hız sensörü PTO ile bağlandı |
+| Marşta nötr ve debriyaj anahtarı | NHTSA MC-10115596 | "Şart eksik" ile "sensör yanlış" ayrıldı |
+| Kilit kolu anahtarı kopuksa bütün hareketler durur | Komatsu PC300-8 | Uyuyor |
+| Motor freni debriyaj anahtarına bağlıdır | NHTSA SB-10082840 | Debriyaj anahtarı eklendi |
+| Diferansiyel kilidi ikaz müşürü | TM 5-2420-224-20-1 | Eklendi |
 | Diyotlu rölede yön önemli | Hella röle kataloğu | Derse eklendi |
 | PTO: park freni, boş vites, takoz | Muncie PTO kitabı | Soğukta dönme uyarısı eklendi |
 | Soğutucu ünite kendiliğinden çalışır | Thermo King kitabı | Uyuyor |
 
 ## Kaynakla doğrulanamayanlar
+
+- Nötr sensörü bozukken damperin kalkmaması: Kenan'ın saha bilgisi. Kaynak, nötr izninin PTO'yu kestiğini doğruluyor. Kilit her araçta yoktur.
+- Haritada `*` ile işaretli bağlantılar (uygulamada "Kaynakla doğrulanmadı" yazar): kasa indi müşürü, kapak/ayak sınır anahtarı, koltuk anahtarının yürüyüşü kesmesi park freni müşürünün marşı kesmesi, vites için fren pedalı ve nötr sensörü, retarderde gaz ve sıcaklık bilgisi: genel çalışma mantığıdır, tek bir üretici kitabıyla doğrulanmadı.
+- Retarder sıcaklık sensörünün yanlış bilgi vermesi: kaynak bulunamadı, haritada yalnız şart olarak gösterilir, sebep olarak eklenmedi.
 
 - Acemi derslerindeki el işi sırası (gözle tur, soket açma, hava yolu, EGR ve turbo kolu): genel atölye uygulamasıdır, üretici kitabı değildir.
 

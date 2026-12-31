@@ -121,3 +121,7 @@ h3.ara{font-size:15px;color:var(--soft);margin:16px 0 2px}
 .sema .ys text{fill:var(--siyah);font-size:12px;font-weight:700}
 .nas .olt{display:grid;grid-template-columns:minmax(0,7em) 1fr;gap:6px 10px;margin:0 0 12px}.nas .olt dt{font-weight:700}.nas .olt dd{margin:0}.nas ul{padding-left:20px}.nas .duz,.tdr .duz{display:block;text-align:left}
 .trm{margin-bottom:10px}.trm summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mavi);font-weight:600}.trm dl{margin:0 0 8px;font-size:15px}.trm dt{font-weight:700}.trm dd{margin:0 0 8px}
+
+/* emniyet zinciri */
+.emz{list-style:none;margin:4px 0 14px;padding:0}.emz li{position:relative;padding:0 0 14px 26px}.emz li::before{content:"";position:absolute;left:4px;top:6px;width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);box-sizing:border-box}.emz li:not(:last-child)::after{content:"";position:absolute;left:9px;top:18px;bottom:-6px;width:2px;background:var(--cizgi)}
+.emz b,.emz span,.emz small,.emz em{display:block}.emz span{font-size:15px}.emz small{font-size:14px;color:var(--soft)}.emz em{font-style:normal;font-weight:700;font-size:14px}.emz .s2::before,.emz .s1::before{border-color:var(--kir)}.emz .s2::before{background:var(--kir)}.emz .s2 em,.emz .s1 em{color:var(--kir)}.emz .t{color:var(--soft)}.emz .t::before{background:var(--cizgi);border-color:var(--cizgi)}

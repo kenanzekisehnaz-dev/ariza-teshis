@@ -1,6 +1,6 @@
 import fs from "fs";
 const d=new URL("./src/",import.meta.url).pathname;
-const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","veri-ders","veri-gozlem","veri-tur","veri-nasil","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
+const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","veri-ders","veri-izin","veri-gozlem","veri-tur","veri-nasil","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
 const {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,siradaki,belirtiBul,doldur,halka,GOZLEM,GOZ_GRUP,GRUP,ACIKLA,KIMLIK,AYNI,AYNI_B,KOSUL,KOK_SORU}=new Function(src+";return {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,siradaki,belirtiBul,doldur,halka,GOZLEM,GOZ_GRUP,GRUP,ACIKLA,KIMLIK,AYNI,AYNI_B,KOSUL,KOK_SORU}")();
 let hata=0; const h=m=>{hata++;console.log("HATA",m)};
 {const {SPN,FMI,SEMA,SEMA_YOK}=new Function(src+";return {SPN,FMI,SEMA,SEMA_YOK}")();
@@ -13,6 +13,16 @@ let hata=0; const h=m=>{hata++;console.log("HATA",m)};
   for(const q in OLC){if(!SORU[q]?.olc)h("ölçüm sorusu değil: "+q);if(!OLC_TIP[OLC[q][0]]||OLC[q].slice(1,4).some(x=>!x)||OLC[q].length!==4)h("ölçüm anlatımı eksik: "+q)}
   for(const k in DERS)for(const a of ["grup","neden","hazir","adim","sonuc","hata"])if(!DERS[k][a]?.length)h(`ders ${k}: ${a} yok`);
   console.log("ders",Object.keys(DERS).length,"ölçüm anlatımı",Object.keys(OLC).length)}
+ // Emniyet haritası: her kayıt geçerli şart, belirti ve önceki işlev göstermeli, sebepleri gerçekten türemiş olmalı
+ {const {SART,ISLEV,sartlar,etkiler,BELIRTI}=new Function(src+";return {SART,ISLEV,sartlar,etkiler,BELIRTI}")();
+  for(const f in ISLEV){const F=ISLEV[f];if(F.once&&!ISLEV[F.once])h("harita once "+f);for(const s of sartlar(f)){if(!SART[s.k])h(`harita ${f}: ${s.k}`);if(s.var&&!s.sen)h("harita sensör "+s.k)}
+   for(const id of F.b){const b=BELIRTI.find(b=>b.id===id);if(!b)h(`harita ${f}: ${id}`);else if(!b.q.includes(F.sonra)||!(F.eksik in b.s))h(`harita ${f}: ${id} eksik/sonra`)}}
+  for(const k in SART)if(!etkiler(k).length)h("kullanılmayan şart "+k);
+  const X=new Function(src+";return {AYAR,hesapla}")(),var_=(et,o,k)=>{X.AYAR.et=et;return X.hesapla([o],[]).acik.some(h=>h.k===k)},KIL="eanahtar|Kilit kolu anahtarı";
+  if(!var_(["yol","kam","ustyapi"],"damper","iz_notr"))h("damperde nötr sensörü yok");
+  if(var_(["yol","kam","ustyapi"],"mars-ses-yok","iz_kilit")||var_(["yol","kam"],"mars-ses-yok",KIL))h("kamyon marşında kilit kolu");
+  if(!var_(["saha","is"],"mars-ses-yok",KIL)||var_(["saha","is"],"mars-ses-yok","iz_debriyaj"))h("iş makinesi marş şartları");
+  console.log("harita",Object.keys(ISLEV).length,"işlev,",Object.keys(SART).length,"şart,",Object.keys(SEBEP).filter(k=>/^i[zk]_/.test(k)).length,"türetilen sebep")}
  for(const b of SEMA_YOK)if(!belirtiBul(b))h("şema yok listesi: "+b);
  for(const z in ZINCIR){const s=SEMA[z];if(!s){h("şema yok: "+z);continue}for(const [t,ad,k] of [...(s.a||[]),...(s.b||[])])if(ad&&!ZINCIR[z].includes(k))h(`şema ${z}: ${ad} halkası ${k}`);if(s.bag&&(s.a[s.bag[0]][0]!=="kon"||s.b[s.bag[1]][0]!=="bob"))h("şema bağ: "+z)}
  console.log("SPN",Object.keys(SPN).length,"FMI",Object.keys(FMI).length,"şema",Object.keys(SEMA).length)}

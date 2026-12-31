@@ -29,13 +29,13 @@ const enb={};for(const b of BELIRTI)enb[b.id]=Math.max(...Object.values(b.s));
 const VEKIL={bes:/^(p|e|i|h)?sigorta$|^hsig$|^isig$|^panelbes$|^anabes$|^grupsig$|^kontaksig$/,sas:/^(p|h|panel|ortak|u|d)?sase$/,veri:/^(kontrol|hunite|sunite|eunite|panel|pkumanda|absunite)$/}, KBL=/^(p|h|s|e|i)?kablo(ort|50)?$/;
 
 // Toplu kontrolün bir sebebe etkisi: 2 eler, 1 geriletir, -1 destekler, 0 ilgisiz. Gelip giden arızada durağan ölçüm kesin elemez.
-const AYAR={cihaz:false}; // teşhis cihazı yoksa onu isteyen soru ve kontrol çıkmaz
+const AYAR={cihaz:false,et:null}; // teşhis cihazı yoksa onu isteyen soru ve kontrol çıkmaz
 const CIHAZ_B="tekleme adblue dpf abs-ikaz dorse-ebs egzoz-isi".split(" "); // cihazsız çoğu zaman kesinleşmeyen belirtiler
 const cihazli=q=>q.o.some(o=>/^Cihaz yok/.test(o[0]));
 const GELGIT=["ara","sarsinti","islak","soguk","sicak","yuk","bekleme"];
 const turParca=b=>/^(lamba|motorlu|hidrolik)$/.test(B_ID[b].z)&&!MOTORB.includes(b)&&!TURSUZ.includes(b);
 function turEtki(y,h,kos){const t=TUR[y.t],e=t.s[y.o]?.[1];if(!e||!h.id||h.id==="gercek"&&!e.motor&&!e.azal?.includes(h.k))return 0;const id=x=>x===h.k||x===h.id;
- if(t.parca&&KIMLIK[h.k].b&&!ACIKLA[h.k]&&!(y.b||[]).includes(KIMLIK[h.k].b))return 0;
+ if(t.parca&&(SARTK[h.id]!==undefined?!(y.b||[]).some(b=>Object.values(BK[b]).flat().includes(h.k)):KIMLIK[h.k].b&&!ACIKLA[h.k]&&!(y.b||[]).includes(KIMLIK[h.k].b)))return 0;
  if(y.t==="sigorta"&&id("kontakt")&&(y.b||[]).some(b=>B_ID[b].z==="mars"))return 1; // marş konumu bu taramada sınanmaz
  let v=e.ele?.some(id)?2:e.azal?.some(id)?1:0;
  if(e.motor&&MOTORB.includes(h.b)&&!v&&/^(sensor|skablo|kacik|kkisa|bosluk|pparca|psoket|pkablo|psigorta|pkisa|psase|pkumanda|adpompa)$/.test(h.id)&&h.b!=="tekleme")v=2;
@@ -58,6 +58,7 @@ function hesapla(sec,yan,kos=[]){
   if(y.t){ // toplu kontrol
    if(!TUR[y.t])return;
    yanitlar.push(()=>{for(const k in H){const h=H[k];
+    if(y.k&&TUR[y.t].ipucu){if(k===y.k||k===y.k.replace("iz_","ik_")){h.m*=k===y.k?10:4;h.des.push(i)}continue} // işaret yanlış: sensör veya kablosu, ölçüm ayırır
     if(y.k){if(y.k===k){h.m*=60;h.des.push(i)}continue} // bulunan kusur
     if(y.kod){if(h.b===y.kod&&!ACIKLA[k]){h.m*=10;h.des.push(i)}else if(MOTORB.includes(h.b)&&!ACIKLA[k]){h.m*=.1;h.kar.push(i)}continue}
     const e=turEtki(y,h,kos);if(e===2){if(h.el==null)h.el=i}else if(e===1){h.m*=.25;h.kar.push(i)}else if(e<0){h.m*=-e;h.des.push(i)}}});
@@ -86,11 +87,11 @@ function hesapla(sec,yan,kos=[]){
  for(const h of Object.values(H)){h.ac=[];h.yok=[];h.puan=h.m;let dol=0;
   for(const o of obs){const [L,d]=pay(o,h.k);if(L>0){h.ac.push(o.id);h.puan*=Math.max(L,KACAK_P);dol+=d}else{h.yok.push(o.id);h.puan*=KACAK_P}}
   if(h.ac.length===1&&dol)h.puan*=.35;
-  const z=h.b?B_ID[h.b].z:KAY_Z[h.k]||"guc",hl=h.id&&(h.b&&ZINCIR[z].includes(halka(z,h.id))?halka(z,h.id):SEBEP[h.id].h);h.z=z;h.h=hl;
+  const zb=SARTK[h.id]!==undefined&&aktif().find(b=>Object.values(BK[b]).some(l=>l.includes(h.k)))||h.b,z=zb?B_ID[zb].z:KAY_Z[h.k]||"guc",hl=h.id&&(zb&&ZINCIR[z].includes(halka(z,h.id))?halka(z,h.id):SEBEP[h.id].h);h.z=z;h.h=hl;
   for(const c of kos){const [,a,t]=KOSUL[c]||[];if(a)h.puan*=t[h.k]??t[h.id]??a[hl]??1}
   if(h.el==null&&!h.ac.length)h.el=h.son??-1}
  // Pay: her gözlem için, onu açıklayan sebepler arasında ayrı hesaplanır, sonra ortalaması alınır. Böylece ilgisiz iki arızadan biri çözülünce öteki kaybolmaz.
- const hepsi=Object.values(H).filter(h=>h.id), acik=hepsi.filter(h=>h.el==null);for(const h of acik){h.p=0;h.derece=0}
+ const hepsi=Object.values(H).filter(h=>h.id&&!(AYAR.et&&SARTK[h.id]&&!SARTK[h.id].some(x=>AYAR.et.includes(x)))), acik=hepsi.filter(h=>h.el==null);for(const h of acik){h.p=0;h.derece=0}
  for(const o of obs){const l=acik.filter(h=>h.ac.includes(o.id)),t=l.reduce((a,h)=>a+h.puan,0),u=Math.max(0,...l.map(h=>h.puan));o.onde=t?u/t:1;
   for(const h of l){h.p+=h.puan/t/obs.length;h.derece=Math.max(h.derece,h.puan>=u*.55?2:h.puan>=u*.12?1:0)}}
  acik.sort((a,c)=>c.p-a.p);
@@ -110,7 +111,7 @@ const entropi=l=>{const t=l.reduce((a,b)=>a+b,0)||1;return-l.reduce((a,x)=>x>0?a
 function siradaki(sec,yan,kos,gorunur=()=>true){
  const r=hesapla(sec,yan,kos),aday=sonuc(r);r.bit=null;
  // Öne çıkan sebep, en az bir kontrol yanıtı onu desteklemeden sonuç sayılmaz
- const kanitsiz=aday?aday.filter(h=>!h.des.some(i=>yan[i].q||yan[i].k)):[];if(!r.acik.length)return{...r,soru:null};
+ const kanitsiz=aday?aday.filter(h=>!h.des.some(i=>yan[i].q||yan[i].k&&!TUR[yan[i].t].ipucu)):[];if(!r.acik.length)return{...r,soru:null};
  const coz=r.obs.filter(o=>o.onde<.85),w=h=>aday?h.p:coz.reduce((a,o)=>{const l=r.acik.filter(x=>x.ac.includes(o.id));return a+(h.ac.includes(o.id)?h.puan/l.reduce((s,x)=>s+x.puan,0):0)},0)/coz.length;
  const A=r.acik.map(h=>({k:h.k,puan:h.puan,w:w(h)})).filter(h=>h.w>.002),ps=A.map(h=>h.w),H0=entropi(ps);let en=null;
  const kazanc=(P)=>{let k=H0;for(const f of P){const j=ps.map((p,i)=>p*f[i]),t=j.reduce((a,b)=>a+b,0);k-=t/ps.reduce((a,b)=>a+b,0)*entropi(j)}return k};
@@ -122,7 +123,7 @@ function siradaki(sec,yan,kos,gorunur=()=>true){
   if(yan.some(y=>y.q===q&&doldur(s.s,B_ID[y.b].par)===doldur(s.s,B_ID[b].par)))return;
   if(aday&&!s.o.some(([,e])=>['kalan','cok','art'].some(n=>e[n]&&e[n].length<5&&e[n].flatMap(id=>BK[b][id]||AYNI[id]||[id]).some(k=>kanitsiz.some(h=>h.k===k)))))return;
   const canli=id=>(BK[b][id]||AYNI[id]||[id]).some(k=>A.some(h=>h.k===k));
-  if(s.ister&&!s.ister.some(canli))return;if(s.sonra&&!yan.some(y=>y.q===s.sonra[0]&&y.o===s.sonra[1]))return;
+  if(s.ister&&!s.ister.some(canli))return;if(s.degil&&r.aktif.includes(s.degil))return;if(s.sonra&&!yan.some(y=>y.q===s.sonra[0]&&y.o===s.sonra[1]))return;
   const ops=s.o.map((o,i)=>[o,i]).filter(([o])=>Object.keys(o[1]).length);if(!ops.length)return;
   const F=ops.map(([,i])=>{const t=hesapla(sec,[...yan,{q,b,o:i}],kos),mp=Object.fromEntries(t.acik.map(h=>[h.k,h.puan]));return A.map(h=>Math.max((mp[h.k]||0)/h.puan,.004))});
   const tp=A.map((_,j)=>F.reduce((a,f)=>a+f[j],0));dene({q,b},F.map(f=>f.map((x,j)=>x/tp[j])),pahali(s)/(1+.05*sira))};
