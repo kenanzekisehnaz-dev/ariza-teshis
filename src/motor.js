@@ -28,6 +28,20 @@ const DOLAYLI={};for(const k in ACIKLA)for(const o in ACIKLA[k].o)(DOLAYLI[o]??=
 const enb={};for(const b of BELIRTI)enb[b.id]=Math.max(...Object.values(b.s));
 const VEKIL={bes:/^(p|e|i|h)?sigorta$|^hsig$|^isig$|^panelbes$|^anabes$|^grupsig$|^kontaksig$/,sas:/^(p|h|panel|ortak|u|d)?sase$/,veri:/^(kontrol|hunite|sunite|eunite|panel|pkumanda|absunite)$/}, KBL=/^(p|h|s|e|i)?kablo(ort|50)?$/;
 
+// Toplu kontrolün bir sebebe etkisi: 2 eler, 1 geriletir, -1 destekler, 0 ilgisiz. Gelip giden arızada durağan ölçüm kesin elemez.
+const GELGIT=["ara","sarsinti","islak","soguk","sicak","yuk","bekleme"];
+const turParca=b=>/^(lamba|motorlu|hidrolik)$/.test(B_ID[b].z)&&!MOTORB.includes(b)&&!TURSUZ.includes(b);
+function turEtki(y,h,kos){const t=TUR[y.t],e=t.s[y.o]?.[1];if(!e||!h.id||h.id==="gercek"&&!e.motor)return 0;const id=x=>x===h.k||x===h.id;
+ if(t.parca&&KIMLIK[h.k].b&&!ACIKLA[h.k]&&!(y.b||[]).includes(KIMLIK[h.k].b))return 0;
+ if(y.t==="sigorta"&&id("kontakt")&&(y.b||[]).some(b=>B_ID[b].z==="mars"))return 1; // marş konumu bu taramada sınanmaz
+ let v=e.ele?.some(id)?2:e.azal?.some(id)?1:0;
+ if(e.motor&&MOTORB.includes(h.b)&&!v&&/^(sensor|skablo|kacik|kkisa|bosluk|pparca|psoket|pkablo|psigorta|pkisa|psase|pkumanda|adpompa)$/.test(h.id)&&h.b!=="tekleme")v=2;
+ if(e.motor&&h.id==="gercek"&&/^(ray|turbo|egzoz-isi)$/.test(h.b))v=1; // canlı veri gerçek sapmayı geriletir, elemez
+ if(e.cok?.some(id))return-10;if(e.art?.some(id))return-4;
+ return v===2&&!t.kesin&&kos.some(k=>GELGIT.includes(k))?1:v}
+const turBulAday=(id,acik)=>acik.filter(h=>TUR[id].bul.some(x=>x===h.k||x===h.id));
+const kodAday=acik=>[...new Set(acik.filter(h=>h.b&&MOTORB.includes(h.b)&&/^(sensor|pparca)$/.test(h.id)).map(h=>h.b))];
+
 function hesapla(sec,yan,kos=[]){
  const obs=sec.map(id=>({...GOZLEM[id],b:{...GOZLEM[id].b}})), H={}, bos=new Set(), xbos={}, yanitlar=[];
  const hal=k=>H[k]||(H[k]={k,...KIMLIK[k],m:1,el:null,des:[],kar:[]});
@@ -37,6 +51,13 @@ function hesapla(sec,yan,kos=[]){
   const d=DOLAYLI[o.id]?.[k]||0,t=ACIKLA[k]?.t;if(d>L&&!(o.ana&&(xbos[o.ana]?.has(t)||xbos[o.ana]?.has("hepsi")||bos.has(o.ana+"#"+k)))){L=d;dol=true}return[L,dol]};
  const kapsam=(q,b)=>{const m=doldur(SORU[q].s,B_ID[b].par),l=aktif().filter(x=>B_ID[x].q.includes(q)&&doldur(SORU[q].s,B_ID[x].par)===m);return l.length?[l,false]:[[b],true]};
  yan.forEach((y,i)=>{
+  if(y.t){ // toplu kontrol
+   if(!TUR[y.t])return;
+   yanitlar.push(()=>{for(const k in H){const h=H[k];
+    if(y.k){if(y.k===k){h.m*=60;h.des.push(i)}continue} // bulunan kusur
+    if(y.kod){if(h.b===y.kod&&!ACIKLA[k]){h.m*=10;h.des.push(i)}else if(MOTORB.includes(h.b)&&!ACIKLA[k]){h.m*=.1;h.kar.push(i)}continue}
+    const e=turEtki(y,h,kos);if(e===2){if(h.el==null)h.el=i}else if(e===1){h.m*=.25;h.kar.push(i)}else if(e<0){h.m*=-e;h.des.push(i)}}});
+   return}
   if(y.g){ // "şu da var mı?" yanıtı
    if(y.o===0)obs.push({...GOZLEM[y.g],b:{...GOZLEM[y.g].b}});
    else if(y.o===1)yanitlar.push(()=>{for(const k in H){const [L]=pay(GOZLEM[y.g],k);if(L>.1){H[k].m*=1-.75*L;H[k].kar.push(i)}}});
@@ -85,7 +106,7 @@ const entropi=l=>{const t=l.reduce((a,b)=>a+b,0)||1;return-l.reduce((a,x)=>x>0?a
 function siradaki(sec,yan,kos,gorunur=()=>true){
  const r=hesapla(sec,yan,kos),aday=sonuc(r);r.bit=null;
  // Öne çıkan sebep, en az bir kontrol yanıtı onu desteklemeden sonuç sayılmaz
- const kanitsiz=aday?aday.filter(h=>!h.des.some(i=>yan[i].q)):[];if(!r.acik.length)return{...r,soru:null};
+ const kanitsiz=aday?aday.filter(h=>!h.des.some(i=>yan[i].q||yan[i].k)):[];if(!r.acik.length)return{...r,soru:null};
  const coz=r.obs.filter(o=>o.onde<.85),w=h=>aday?h.p:coz.reduce((a,o)=>{const l=r.acik.filter(x=>x.ac.includes(o.id));return a+(h.ac.includes(o.id)?h.puan/l.reduce((s,x)=>s+x.puan,0):0)},0)/coz.length;
  const A=r.acik.map(h=>({k:h.k,puan:h.puan,w:w(h)})).filter(h=>h.w>.002),ps=A.map(h=>h.w),H0=entropi(ps);let en=null;
  const kazanc=(P)=>{let k=H0;for(const f of P){const j=ps.map((p,i)=>p*f[i]),t=j.reduce((a,b)=>a+b,0);k-=t/ps.reduce((a,b)=>a+b,0)*entropi(j)}return k};
@@ -109,3 +130,11 @@ function siradaki(sec,yan,kos,gorunur=()=>true){
  if(aday&&(!kanitsiz.length||!en))r.bit=aday;
  return{...r,soru:en};
 }
+
+// Sıradaki toplu kontroller: elediği aday payı ve sayısı, yapılma kolaylığıyla çarpılır
+function turlar(sec,yan,kos,r){const n=r.acik.length;if(n<12)return[];
+ return Object.keys(TUR).filter(t=>!yan.some(y=>y.t===t)&&!(TUR_YOK[t]||[]).some(o=>r.obs.some(x=>x.id===o))).map(t=>{const T=TUR[t],b=r.obs.map(o=>o.ana).filter(x=>x&&turParca(x)),y={t,o:0,b:r.aktif};
+  if(T.parca&&(!b.length||b.length>3))return null;if(t==="can"&&!r.obs.some(o=>B_ID[o.ana]?.z==="can"))return null;
+  let el=0,az=0,p=0;const say=o=>{let el=0,az=0,p=0;for(const h of r.acik){const e=turEtki({...y,o},h,kos);if(e===2){el++;p+=h.p}else if(e===1){az++;p+=h.p*.4}}return[el,az,p]};
+  [el,az,p]=say(0);for(let i=1;i<T.s.length;i++)if(T.parca){const x=say(i);if(x[0]>el)[el,az]=x;p=Math.min(p+x[2],1)}
+  const top=el+az*.4;return el>=3&&p>=.04||az>=5||el>=1&&p>=.12?{t,el,az,b:r.aktif,pb:T.parca?b:null,v:T.kolay*(p+top/n)}:null}).filter(Boolean).sort((a,c)=>c.v-a.v).slice(0,5)}

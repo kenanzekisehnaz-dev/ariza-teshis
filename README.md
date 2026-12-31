@@ -12,6 +12,7 @@
 - `src/ekler.js`: arıza kodu, arıza defteri ve şema ekranları.
 - `KAYNAKLAR.md`: ölçüm değerlerinin ve kodların kaynakları.
 - `src/veri-gozlem.js`: kullanıcının gördüğü ve duyduğu belirtiler, bunların teknik karşılığı, birçok sistemi etkileyen ortak sebepler ve “ne zaman oluyor” koşulları.
+- `src/veri-tur.js`: toplu saha kontrolleri ve hangi sebepleri elediği.
 - `src/motor.js`: seçilen bütün belirtileri tek sebep havuzunda puanlayan, en ayırt edici soruyu seçen teşhis motoru.
 - `src/arayuz.js`, `src/stil.css`: ekranlar.
 - `docs/`: GitHub Pages'in yayınladığı, üretilmiş sürüm. Elle değiştirilmez.
@@ -20,7 +21,7 @@
 
 1. `src` içindeki veriyi değiştir, `src/surum.txt` içindeki sürümü artır.
 2. `node test.mjs` ile veriyi denetle.
-3. `node senaryo.mjs cok 1` ile çok sistemli arızaları, `node senaryo.mjs` ile bütün sebepleri dene.
+3. `node senaryo.mjs cok 1` ile çok sistemli arızaları, `node senaryo.mjs` ile bütün sebepleri, `node senaryo.mjs toplu` ile toplu kontrolleri dene.
 4. `node build.mjs` ile `docs/` klasörünü üret ve gönder.
 
 `tarayici.mjs` ve `ekler-test.mjs`, Playwright ile telefon boyutunda tarayıcı testleridir.

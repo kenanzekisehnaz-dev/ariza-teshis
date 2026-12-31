@@ -1,7 +1,7 @@
 // Senaryo sınaması: her sebep için "gerçek arıza bu olsaydı" diye yanıt verir, motorun ona ulaşıp ulaşmadığına bakar.
 import fs from "node:fs";
-const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-gozlem","motor"].map(f=>fs.readFileSync(new URL(`src/${f}.js`,import.meta.url),"utf8")).join("\n");
-const M=new Function(src+";return{SEBEP,BELIRTI,SORU,GOZLEM,ACIKLA,KIMLIK,AYNI,BK,siradaki,hesapla,sonuc,sebMetin,sistemAd,doldur,B_ID,GOZ_AD}")();
+const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-gozlem","veri-tur","motor"].map(f=>fs.readFileSync(new URL(`src/${f}.js`,import.meta.url),"utf8")).join("\n");
+const M=new Function(src+";return{SEBEP,BELIRTI,SORU,GOZLEM,ACIKLA,KIMLIK,AYNI,BK,TUR,turlar,turEtki,turBulAday,kodAday,siradaki,hesapla,sonuc,sebMetin,sistemAd,doldur,B_ID,GOZ_AD}")();
 const {SORU,B_ID,BK,AYNI,KIMLIK,GOZLEM,ACIKLA}=M;
 const kk=(b,l)=>l.flatMap(id=>BK[b][id]||AYNI[id]||[id]);
 // gerçek sebebi k olan bir aracın soruya vereceği yanıt; k hakkında söyleyecek şeyi yoksa null (bilmiyorum)
@@ -12,10 +12,18 @@ function yanit(r,y,ks,varlik){
   if(v("ele"))p-=10;if(e.kalan)p+=v("kalan")?4:(Object.values(BK[y.b]).flat().includes(k)?-8:-1);if(v("cok"))p+=5;if(v("art"))p+=3;if(v("azal"))p-=3}
   if(e.git)p-=2;if(p>ep){ep=p;en=i}});
  return ep<0?null:en}
-export function oyna(sec,ks,{log,en=14,kos=[]}={}){const yan=[];let r;
+export function oyna(sec,ks,{log,en=14,kos=[],bas=[]}={}){const yan=[...bas];let r;
  for(let n=0;n<=en;n++){r=M.siradaki(sec,yan,kos);if(!r.soru||r.bit)break;if(n===en)break;
-  const o=yanit(r,r.soru,ks,sec);yan.push({...r.soru,o});if(log)console.log("     •",r.soru.g?"Şu da var mı: "+GOZLEM[r.soru.g].ad+" → "+["Var","Yok"][o]:M.doldur(SORU[r.soru.q].s,B_ID[r.soru.b].par)+" → "+(o==null?"bilmiyorum":M.doldur(SORU[r.soru.q].o[o][0],B_ID[r.soru.b].par)))}
+  const o=yanit(r,r.soru,ks,sec);const {v,...sq}=r.soru;yan.push({...sq,o});if(log)console.log("     •",r.soru.g?"Şu da var mı: "+GOZLEM[r.soru.g].ad+" → "+["Var","Yok"][o]:M.doldur(SORU[r.soru.q].s,B_ID[r.soru.b].par)+" → "+(o==null?"bilmiyorum":M.doldur(SORU[r.soru.q].o[o][0],B_ID[r.soru.b].par)))}
  return{r,yan}}
+// Toplu kontrolleri gerçek arızaya göre yanıtlar: kusur o kontrolde bulunuyorsa bulur, yoksa sınanan grubu eler
+export function toplu(sec,ks,kos=[],log){const yan=[],iz=[M.hesapla(sec,[],kos).acik.length];for(let tur=0;tur<3;tur++){const r=M.siradaki(sec,yan,kos);if(r.bit)break;const l=M.turlar(sec,yan,kos,r);if(!l.length)break;
+  for(const x of l){const T=M.TUR[x.t],bul=M.turBulAday(x.t,r.acik).find(h=>ks.includes(h.k)),kod=T.kod&&ks.map(k=>KIMLIK[k].b).find(b=>M.kodAday(r.acik).includes(b)&&!ACIKLA[ks[0]]);
+   if(bul){yan.push({t:x.t,k:bul.k});iz.push("BULUNDU")}
+   else if(kod){yan.push({t:x.t,kod})}
+   else{const o=T.s.findIndex((_,i)=>ks.every(k=>M.turEtki({t:x.t,o:i,b:x.b},M.hesapla(sec,[],kos).acik.find(h=>h.k===k)||{},kos)<=0));if(o<0)continue;yan.push({t:x.t,o,b:x.b})}
+   iz.push(T.ad.split(" ")[0]+":"+M.hesapla(sec,yan,kos).acik.length)}}
+ return{yan,iz}}
 export {M};
 const ad=k=>M.sebMetin({...KIMLIK[k],k}).a;
 // Birden çok sistemi etkileyen senaryolar: [ad, seçilen belirtiler, koşullar, gerçek arıza(lar)]
@@ -24,6 +32,7 @@ const COK=[["Akü başlığı gevşek",["hepsi-soluk","mars-yavas","gos-hepsi"],
 ["Hava basıncı düşük",["vites","koltuk","el-freni-ikaz"],[],["havadusuk"]],["Su eksik",["hararet-yuksek","kalorifer-isitmiyor"],[],["sueksik"]],["Yakıt gelmiyor",["cekmiyor","stop"],["yuk"],["yakit"]],["Hidrolik yağ eksik",["hid-yavas","hid-sicak"],[],["hfiltre"]],["Sol ön lamba grubu soketi",["uzun-sol","kisa-sol","park-sol"],["islak"],["solon"]],
 ["İki ayrı arıza: ampul + korna rölesi",["uzun-sol","korna-yok"],[],["ampul|uzun-sol","prole|korna"]],["İki ayrı arıza: kayış + silecek sigortası",["sarj-lamba","silecek-yok"],[],["kayis","psigorta|silecek motoru"]],["Yalnız tek lamba",["uzun-sol"],[],["ampul|uzun-sol"]]];
 if(process.argv[2]==="cok"&&process.argv[1]===new URL(import.meta.url).pathname){let k=0;for(const [n,sec,kos,g] of COK){for(const x of g)if(!KIMLIK[x])console.log("KİMLİK?",x);console.log("\n#",n,"|",sec.map(s=>GOZLEM[s].ad).join(" + "));const ilk=M.siradaki(sec,[],kos),{r,yan}=oyna(sec,g,{log:process.argv[3],kos}),so=r.bit||r.acik.slice(0,3),ok=g.every(x=>so.some(h=>h.k===x))&&(!r.bit||so.length===g.length);k+=!ok;console.log(ok?"✓":"✗",yan.length,"soru | başta",g.map(x=>ilk.acik.findIndex(h=>h.k===x)+1+". sıra /"+ilk.acik.length).join(", "),"| son:",r.bit?"KESİN":"liste",so.map(h=>M.sebMetin(h).a+" %"+Math.round(h.p*100)+" "+h.ac.length+"/"+r.obs.length).join("; "))}process.exit(k?1:0)}
+if(process.argv[2]==="toplu"&&process.argv[1]===new URL(import.meta.url).pathname){let k=0;for(const [n,sec,kos,g] of [...COK,["Çekmiyor: turbo sensörü",["cekmiyor"],[],["sensor|turbo basınç sensörü"]],["Çekmiyor: yakıt",["cekmiyor"],[],["yakit"]],["Çekmiyor: EGR kurumdan takılı",["cekmiyor"],[],["pmek|EGR valfi kurumdan takılmış"]]]){const t=toplu(sec,g,kos),tek=oyna(sec,g,{kos}).yan.length,{r,yan}=oyna(sec,g,{kos,bas:t.yan}),so=r.bit||r.acik.slice(0,3),ok=g.every(x=>so.some(h=>h.k===x));k+=!ok;console.log(ok?"✓":"✗",n,"|",t.iz.join(" → "),"| sonra",yan.length-t.yan.length,"soru (eskiden",tek+") |",r.bit?"KESİN":"liste",so.map(h=>h.k).join("; "))}process.exit(k?1:0)}
 if(process.argv[1]===new URL(import.meta.url).pathname){
  const say={tek:[0,0,0],cok:[0,0,0]},kotu=[];let ts=0,tn=0;
  const bak=(t,sec,k)=>{const {r,yan}=oyna(sec,[k]);const i=r.acik.findIndex(h=>h.k===k);ts+=yan.length;tn++;say[t][2]++;if(i===0)say[t][0]++;if(i>=0&&i<3)say[t][1]++;if(i<0||i>2)kotu.push(`${t} ${sec.join("+")} ⇒ ${ad(k)} (${k}): ${i<0?"ELENDİ":i+1+". sıra"}`)};

@@ -117,9 +117,14 @@ h3.ara{font-size:15px;color:var(--soft);margin:16px 0 2px}
 .el{border-bottom:1px solid var(--cizgi);padding:10px 0;font-size:15px}.el b,.el small{display:block}.el small,.el p{color:var(--soft)}
 .not.notr{background:var(--yuz);margin-top:14px}
 
+/* toplu kontroller */
+.turk{border-bottom:1px solid var(--cizgi);padding:14px 0}.turk h3{margin:0;font-size:18px;line-height:1.25}.turk details summary{color:var(--mavi);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}.turk ol{margin:0 0 12px;padding-left:22px;font-size:15px}.turk li{margin-bottom:5px}
+.turk .cev [aria-pressed=true]{background:var(--sari);color:var(--siyah);border-color:var(--siyah)}.turk .cev [aria-expanded=true]{background:var(--ink);color:var(--bg)}
+.bul{background:var(--yuz);border-radius:10px;padding:10px 14px;margin-top:10px}.bul>p:first-child{font-weight:700}.say{margin-bottom:4px}.tam{width:100%;text-align:center}
+
 </style></head><body><header></header><main></main><div class="haber" hidden><span>Yeni sürüm hazır.</span><button type="button">Güncelle</button></div>
 <script>
-const SURUM="3.0.1 (31.12.2026)";self.PWA=true;
+const SURUM="3.1 (31.12.2026)";self.PWA=true;
 // 55 araç türü. p: hangi belirtilerin öne çıkacağı ("yol" = trafik lambaları var, "saha" = yalnız çalışma/tepe lambası, "dorse").
 // marsYok: bu türde marş ve şarj devresi yok ya da bu sürümün dışında. not: teşhisten önce bilinmesi gereken.
 const N_AKULU = "Akülü modelde marş motoru ve alternatör yoktur, akü grubu yüksek akım verir. Marş ve şarj belirtileri yalnız dizel, benzinli veya LPG'li model içindir. Çekiş aküsü ve sürücü için “Akülü makine” başlığını kullan, güç dağıtımı adımlarını onlara uygulama. Akülü modelde gövde çoğunlukla şase değildir, ölçü aletinin eksi ucunu kumanda aküsünün eksisine tut.";
@@ -1531,6 +1536,38 @@ const KAY_Z={aku:"sarj",solon:"lamba",sagon:"lamba",solarka:"lamba",sagarka:"lam
 // Bir arada görülemeyecek gözlemler
 const CELISIR=["mars-ses-yok mars-tik mars-tikirti mars-yavas mars-doner mars-bosa mars-birakmiyor isi-zor gec","guc-yok hepsi-soluk mars-yavas mars-doner mars-tikirti sarj-lamba stop gos-hepsi guc-kontak guc-grup","hararet-yuksek hararet-dusuk","sarj-lamba sarj-lamba-yok","sarj-dusuk sarj-yuksek","hid-tek hid-yavas emn-hidrolik","uzun-sol uzun-sag uzun-iki far-hic","kisa-sol kisa-sag kisa-iki far-hic","park-sol park-sag park-iki","gos-acilmiyor gos-hepsi","yag-basinc yag-ikaz-yok","dorse-hic dorse-islev dorse-tek","fan-surekli fan-donmuyor","fr-calismiyor fr-sogutmuyor fr-kapaniyor","ak-yok ak-yurumuyor ak-kaldirmiyor","klima-devrede-degil klima-sogutmuyor","mars-birakmiyor mars-ses-yok"].map(x=>x.split(" "));
 
+// Toplu kontroller: ustanın tek turda yaptığı, sonucu birçok sebebi birden eleyen işler.
+// ele: gerçekten sınandığı için elenen sebepler. azal: gözle bakıldığı için yalnız geriletilenler. s: "sorun yok" türü yanıtlar. kesin: gelip giden arızada da eler.
+const MOTORB="krank kam gaz-pedali ray turbo emme-isi egzoz-isi dpf adblue egr turbo-akt tekleme joystick-kod hid-basinc ariza-lamba".split(" ");
+const L=t=>t.split(" ");
+const PARCA_B=L("ampul ampul2 modul parca pparca pmek bobin spool"),BESLEME=L("sigorta kisa kontrol ortak anahtar role kablo kabloort sase psigorta pkisa pkumanda prole pkablo psase hsig hkablo hsase hunite joystick jdugme ortaksase grupsig kutubes kutuoksit kontakt kontakrole kontaksig anasig anasase cansok cansase cankisa cankopuk canterm");
+const TUR={
+ goz:{ad:"Gözle tur at",alet:"Alet gerekmez",kolay:1,nasil:["Motoru durdur, kontağı kapat.","Şikâyetli parçaların soketlerine ve tesisatına bak: pas, ıslaklık, erime, sürtünmüş veya ezilmiş kablo.","Kayışlara bak: kopuk, gevşek, parlamış.","Sonradan takılmış lamba, takip cihazı, kamera var mı bak."],
+  s:[["Sorun yok",{azal:L("soket ssoket psoket hsoket esoket panelsok kablo kabloort pkablo skablo hkablo ekablo dkablo psase sase kayis solon sagon solarka sagarka cansok kutuoksit"),ele:["ekdonanim"]},"Gözle turda kusur görmedin. Gözle bakmak kesin elemez, geriletir."]],bul:L("soket ssoket psoket hsoket esoket panelsok kablo kabloort pkablo skablo hkablo ekablo dkablo kayis ekdonanim solon sagon solarka sagarka cansok")},
+ sivi:{ad:"Sıvı ve hava seviyelerine bak",alet:"Alet gerekmez",kolay:1,kesin:true,nasil:["Yakıt, soğutma suyu, hidrolik yağ, AdBlue seviyesine ve hidrolik filtre göstergesine bak. Araçta olmayanı geç.","Radyatör kapağını sıcak motorda açma.","Havalı araçta basınç dolsun, motor durunca düşmediğini gör.","Yakıt el pompası varsa sertleşiyor mu bak."],
+  s:[["Hepsi normal",{ele:L("sueksik havadusuk hfiltre adseviye"),azal:["yakit"]},"Seviyeler ve hava basıncı normal çıktı."]],bul:L("sueksik havadusuk hfiltre adseviye yakit")},
+ emn:{ad:"Emniyet şartlarını sağla, yeniden dene",alet:"Alet gerekmez",kolay:1,kesin:true,nasil:["Çevreyi boşalt.","Koltuğa otur, kemeri tak, kapıyı kapat, vitesi boşa al, park frenini çek.","Bütün acil stop düğmelerini çevirip bırak, hidrolik kilit kolunu kapatıp aç.","Kontağı kapatıp aç, yeniden dene. Emniyet anahtarını köprüleme."],
+  s:[["Yine çalışmıyor",{ele:L("emniyet esart acilbasili acil cemn"),azal:L("vsart psart")},"Bütün şartlar sağlandı, sorun sürdü."]],bul:L("emniyet esart acilbasili acil cemn vsart psart")},
+ sigorta:{ad:"Sigorta kutusunu komple tara",alet:"Test lambası veya multimetre",kolay:.9,kesin:true,nasil:["Kontağı aç. Test lambasının mandalını sağlam şaseye tak, önce akü artısında yandığını gör.","Büyük ana sigortalar dahil her sigortanın üstündeki iki uca dokun.","İki ucu da yanarsa sigorta sağlam. Tek ucu yanarsa atmış.","İki ucu da yanmıyorsa o devre kapalı olabilir. Şikâyetli parçayı çalıştırıp yeniden dene, yine yanmıyorsa sigortayı söküp süreklilik ölç."],
+  s:[["Hepsi sağlam ve besleniyor",{ele:L("sigorta psigorta msigorta kontaksig grupsig hsig esigorta isig anasig sarjsig kisa pkisa kutubes salter kontakrole kontakt"),azal:L("kutuoksit panelbes ubes absbes tsbes")},"Bütün sigortalar sağlam ve elektrik geliyor. Besleme tarafı temiz."],["Kontaklı olanlarda elektrik yok",{cok:L("kontakt kontakrole kontaksig"),ele:L("sigorta psigorta kisa pkisa anasig salter")},"Kontak açıkken beslenmesi gereken sigortalara elektrik gelmiyor."],["Bir sırada elektrik yok",{cok:L("grupsig kutubes kutuoksit"),ele:L("sigorta psigorta kisa pkisa salter")},"Kutunun bir bölümü beslenmiyor."]],bul:L("sigorta psigorta msigorta kontaksig grupsig hsig esigorta isig anasig sarjsig kutuoksit")},
+ aku:{ad:"Akü ve kutup başlarını sına",alet:"Multimetre",kolay:.9,nasil:["Ana şalter açık mı bak. Kutup başlarını elle çevirmeyi dene, oynamamalı.","Araç birkaç saat durmuşken voltaj 12,4 V ve üstü olmalı (24 V sistemde 24,8 V).","Yardımcın marşa basarken akü kutbu ile üstündeki başlık arasını ölç, sıfıra yakın olmalı.","Marş zorlanıyorsa sağlam aküyle takviye yap. Fark etmiyorsa akü temizdir."],
+  s:[["Hepsi normal",{ele:L("aku kutup salter")},"Akü, kutup başları ve şalter ölçümde sağlam çıktı."]],bul:L("aku kutup salter")},
+ sarj:{ad:"Şarjı ölç",alet:"Multimetre",kolay:.9,nasil:["Motoru çalıştır, farları yak.","Akü uçlarını ölç: 13,5-14,8 V olmalı (24 V sistemde 27-29,5 V).","Devri artır. Değer bu aralıkta sabit kalmalı.","Dönen kayıştan uzak dur, akü kablosunu sökme."],
+  s:[["Şarj normal",{ele:L("kayis alternator regulator bplus sarjsig sens")},"Şarj voltajı yük altında normal, şarj sistemi temiz."],["Düşük",{cok:L("kayis alternator regulator bplus sarjsig motorsase"),ele:["sens"]},"Alternatör aküyü yeterince beslemiyor."],["Yüksek",{cok:L("regulator sens"),ele:L("kayis bplus sarjsig")},"Voltaj sınırlanmıyor."]],bul:[]},
+ sase:{ad:"Ana şase noktalarını ölç",alet:"Multimetre",kolay:.7,nasil:["Şikâyetli parçaları ve farları çalıştır. Akım geçmezse kayıp görünmez.","Akü eksisi ile sırayla şasi, kabin, motor bloğu ve şikâyetli parçanın şase noktası arasını ölç.","Motor bloğunu yardımcın marşa basarken ölç.","Şasede 0,1 V'tan belirgin yüksek değer şüphelidir, 0,5 V kesin kötüdür. Marş sırasında 24 V sistemde sınır 1 V'tur."],
+  s:[["Hepsi normal",{ele:L("anasase motorsase ortaksase"),azal:L("panelsase usase psase sase hsase")},"Yük altında ana şaselerde kayıp yok."]],bul:L("anasase motorsase ortaksase panelsase usase psase sase hsase")},
+ role:{ad:"Röleleri sağlam röleyle değiştirerek dene",alet:"Aynı numaralı sağlam röle",kolay:.7,nasil:["Şikâyetli devrelerin rölelerini kapaktaki şemadan bul.","Her birini kutudaki aynı numaralı, çalışan bir röleyle değiştirip dene.","Emniyet rölesine dokunma."],
+  s:[["Değişen bir şey yok",{ele:L("role prole mrole kontakrole irole")},"Röleler değişti, sorun sürdü. Röleler temiz."]],bul:L("role prole mrole kontakrole irole flasor")},
+ soket:{ad:"Parçanın soketinde elektriği ölç",alet:"Multimetre veya test lambası",kolay:.7,parca:true,nasil:["Şikâyetli parçanın soketini aç.","Parça çalıştırılmışken soketteki artı ile şase ucu arasını ölç.","Akü voltajına yakınsa sigortadan şaseye bütün yol sağlamdır, arıza parçadadır. Yoksa parça temizdir, arıza yoldadır.","Parçalar farklı sonuç verirse bunu işaretleme, sorular tek tek sorar."],
+  s:[["Elektrik tam geliyor",{ele:BESLEME,azal:L("soket psoket hsoket solon sagon solarka sagarka")},"Sokete kadar bütün yol sağlam, arıza parça tarafında."],["Gelmiyor veya düşük",{ele:PARCA_B},"Parçaya elektrik ulaşmıyor. Parça temiz, arıza besleme yolunda."]],bul:[]},
+ cihaz:{ad:"Arıza kodlarını ve canlı veriyi oku",alet:"Teşhis cihazı",kolay:.8,nasil:["Cihazı tak, bütün ünitelerin kodlarını oku ve yaz. Sil, motoru çalıştır, yeniden oku.","Motor durmuş, kontak açıkken basınç değerleri sıfıra veya hava basıncına, sıcaklıklar ortama yakın olmalı.","Motor çalışırken değerler gazla düzgün değişmeli.","Cihazda varsa parça hareket testini yap: EGR, turbo kolu, fan."],
+  s:[["Kod yok, değerler mantıklı",{motor:true,ele:L("bes5v sunite ubes cansase cankisa cankopuk canterm canfazla canunite"),azal:L("cansok ssoket ktemas usase")},"Üniteler konuşuyor, sensör değerleri mantıklı, parçalar hareket ediyor."]],bul:L("bes5v ubes cansok"),kod:true},
+ can:{ad:"CAN hattının direncini ölç",alet:"Multimetre",kolay:.6,nasil:["Akünün eksisini ayır, birkaç dakika bekle.","CAN-H ile CAN-L arasını ölç. Yaklaşık 60 Ω olmalı.","Her telin şaseye direncini ölç. 1000 Ω'un üstünde olmalı."],
+  s:[["60 Ω ve şaseye kaçak yok",{ele:L("canterm canfazla cankisa cankopuk cansase")},"Hattın iki teli ve dirençleri sağlam."],["120 Ω veya sonsuz",{ele:L("canfazla cankisa"),cok:L("canterm cankopuk"),art:["cansok"]},"Hat bir yerde kopuk veya bir sonlandırma direnci yok."],["40 Ω veya daha az",{ele:L("canterm cankopuk"),cok:L("canfazla cankisa canunite")},"Teller birbirine değiyor veya fazladan direnç var."],["Şaseye değiyor",{cok:["cansase"]},"CAN teli şaseye değiyor."]],bul:[]}};
+const TUR_YOK={sigorta:L("sigorta-atiyor guc-anasigorta dorse-sigorta guc-isinma guc-yok"),aku:L("aku-bosaliyor aku-dengesiz"),sarj:L("mars-ses-yok mars-tik mars-tikirti mars-doner mars-bosa guc-yok guc-kontak")};
+// Parça sessiz değil, yanlış davranıyor: sokette elektrik ölçmek bunları ayırmaz
+const TURSUZ=L("hepsi-soluk titrek karisik ampul-sik sonmuyor stop-surekli sinyal-hizli sinyal-sabit sigorta-atiyor silecek-yavas silecek-durmuyor korna-ciliz korna-surekli fan-surekli klima-sogutmuyor kalorifer-isitmiyor hid-yavas hid-durmuyor hid-kesik vites ecas-egik hava-kurutucu park-sensoru");
+
 // Teşhis motoru: arayüzü bilmez, yalnız veriyle çalışır.
 // 1) Seçilen her gözlem, olası sebeplerini tek bir havuza atar. Aynı fiziksel parça havuzda tek kimlikle durur.
 // 2) Sebebin puanı, gözlemleri ne kadar açıkladığının çarpımıdır. Açıklayamadığı gözlem onu elemez, puanını düşürür (iki arıza bir arada olabilir).
@@ -1561,6 +1598,20 @@ const DOLAYLI={};for(const k in ACIKLA)for(const o in ACIKLA[k].o)(DOLAYLI[o]??=
 const enb={};for(const b of BELIRTI)enb[b.id]=Math.max(...Object.values(b.s));
 const VEKIL={bes:/^(p|e|i|h)?sigorta$|^hsig$|^isig$|^panelbes$|^anabes$|^grupsig$|^kontaksig$/,sas:/^(p|h|panel|ortak|u|d)?sase$/,veri:/^(kontrol|hunite|sunite|eunite|panel|pkumanda|absunite)$/}, KBL=/^(p|h|s|e|i)?kablo(ort|50)?$/;
 
+// Toplu kontrolün bir sebebe etkisi: 2 eler, 1 geriletir, -1 destekler, 0 ilgisiz. Gelip giden arızada durağan ölçüm kesin elemez.
+const GELGIT=["ara","sarsinti","islak","soguk","sicak","yuk","bekleme"];
+const turParca=b=>/^(lamba|motorlu|hidrolik)$/.test(B_ID[b].z)&&!MOTORB.includes(b)&&!TURSUZ.includes(b);
+function turEtki(y,h,kos){const t=TUR[y.t],e=t.s[y.o]?.[1];if(!e||!h.id||h.id==="gercek"&&!e.motor)return 0;const id=x=>x===h.k||x===h.id;
+ if(t.parca&&KIMLIK[h.k].b&&!ACIKLA[h.k]&&!(y.b||[]).includes(KIMLIK[h.k].b))return 0;
+ if(y.t==="sigorta"&&id("kontakt")&&(y.b||[]).some(b=>B_ID[b].z==="mars"))return 1; // marş konumu bu taramada sınanmaz
+ let v=e.ele?.some(id)?2:e.azal?.some(id)?1:0;
+ if(e.motor&&MOTORB.includes(h.b)&&!v&&/^(sensor|skablo|kacik|kkisa|bosluk|pparca|psoket|pkablo|psigorta|pkisa|psase|pkumanda|adpompa)$/.test(h.id)&&h.b!=="tekleme")v=2;
+ if(e.motor&&h.id==="gercek"&&/^(ray|turbo|egzoz-isi)$/.test(h.b))v=1; // canlı veri gerçek sapmayı geriletir, elemez
+ if(e.cok?.some(id))return-10;if(e.art?.some(id))return-4;
+ return v===2&&!t.kesin&&kos.some(k=>GELGIT.includes(k))?1:v}
+const turBulAday=(id,acik)=>acik.filter(h=>TUR[id].bul.some(x=>x===h.k||x===h.id));
+const kodAday=acik=>[...new Set(acik.filter(h=>h.b&&MOTORB.includes(h.b)&&/^(sensor|pparca)$/.test(h.id)).map(h=>h.b))];
+
 function hesapla(sec,yan,kos=[]){
  const obs=sec.map(id=>({...GOZLEM[id],b:{...GOZLEM[id].b}})), H={}, bos=new Set(), xbos={}, yanitlar=[];
  const hal=k=>H[k]||(H[k]={k,...KIMLIK[k],m:1,el:null,des:[],kar:[]});
@@ -1570,6 +1621,13 @@ function hesapla(sec,yan,kos=[]){
   const d=DOLAYLI[o.id]?.[k]||0,t=ACIKLA[k]?.t;if(d>L&&!(o.ana&&(xbos[o.ana]?.has(t)||xbos[o.ana]?.has("hepsi")||bos.has(o.ana+"#"+k)))){L=d;dol=true}return[L,dol]};
  const kapsam=(q,b)=>{const m=doldur(SORU[q].s,B_ID[b].par),l=aktif().filter(x=>B_ID[x].q.includes(q)&&doldur(SORU[q].s,B_ID[x].par)===m);return l.length?[l,false]:[[b],true]};
  yan.forEach((y,i)=>{
+  if(y.t){ // toplu kontrol
+   if(!TUR[y.t])return;
+   yanitlar.push(()=>{for(const k in H){const h=H[k];
+    if(y.k){if(y.k===k){h.m*=60;h.des.push(i)}continue} // bulunan kusur
+    if(y.kod){if(h.b===y.kod&&!ACIKLA[k]){h.m*=10;h.des.push(i)}else if(MOTORB.includes(h.b)&&!ACIKLA[k]){h.m*=.1;h.kar.push(i)}continue}
+    const e=turEtki(y,h,kos);if(e===2){if(h.el==null)h.el=i}else if(e===1){h.m*=.25;h.kar.push(i)}else if(e<0){h.m*=-e;h.des.push(i)}}});
+   return}
   if(y.g){ // "şu da var mı?" yanıtı
    if(y.o===0)obs.push({...GOZLEM[y.g],b:{...GOZLEM[y.g].b}});
    else if(y.o===1)yanitlar.push(()=>{for(const k in H){const [L]=pay(GOZLEM[y.g],k);if(L>.1){H[k].m*=1-.75*L;H[k].kar.push(i)}}});
@@ -1618,7 +1676,7 @@ const entropi=l=>{const t=l.reduce((a,b)=>a+b,0)||1;return-l.reduce((a,x)=>x>0?a
 function siradaki(sec,yan,kos,gorunur=()=>true){
  const r=hesapla(sec,yan,kos),aday=sonuc(r);r.bit=null;
  // Öne çıkan sebep, en az bir kontrol yanıtı onu desteklemeden sonuç sayılmaz
- const kanitsiz=aday?aday.filter(h=>!h.des.some(i=>yan[i].q)):[];if(!r.acik.length)return{...r,soru:null};
+ const kanitsiz=aday?aday.filter(h=>!h.des.some(i=>yan[i].q||yan[i].k)):[];if(!r.acik.length)return{...r,soru:null};
  const coz=r.obs.filter(o=>o.onde<.85),w=h=>aday?h.p:coz.reduce((a,o)=>{const l=r.acik.filter(x=>x.ac.includes(o.id));return a+(h.ac.includes(o.id)?h.puan/l.reduce((s,x)=>s+x.puan,0):0)},0)/coz.length;
  const A=r.acik.map(h=>({k:h.k,puan:h.puan,w:w(h)})).filter(h=>h.w>.002),ps=A.map(h=>h.w),H0=entropi(ps);let en=null;
  const kazanc=(P)=>{let k=H0;for(const f of P){const j=ps.map((p,i)=>p*f[i]),t=j.reduce((a,b)=>a+b,0);k-=t/ps.reduce((a,b)=>a+b,0)*entropi(j)}return k};
@@ -1643,6 +1701,14 @@ function siradaki(sec,yan,kos,gorunur=()=>true){
  return{...r,soru:en};
 }
 
+// Sıradaki toplu kontroller: elediği aday payı ve sayısı, yapılma kolaylığıyla çarpılır
+function turlar(sec,yan,kos,r){const n=r.acik.length;if(n<12)return[];
+ return Object.keys(TUR).filter(t=>!yan.some(y=>y.t===t)&&!(TUR_YOK[t]||[]).some(o=>r.obs.some(x=>x.id===o))).map(t=>{const T=TUR[t],b=r.obs.map(o=>o.ana).filter(x=>x&&turParca(x)),y={t,o:0,b:r.aktif};
+  if(T.parca&&(!b.length||b.length>3))return null;if(t==="can"&&!r.obs.some(o=>B_ID[o.ana]?.z==="can"))return null;
+  let el=0,az=0,p=0;const say=o=>{let el=0,az=0,p=0;for(const h of r.acik){const e=turEtki({...y,o},h,kos);if(e===2){el++;p+=h.p}else if(e===1){az++;p+=h.p*.4}}return[el,az,p]};
+  [el,az,p]=say(0);for(let i=1;i<T.s.length;i++)if(T.parca){const x=say(i);if(x[0]>el)[el,az]=x;p=Math.min(p+x[2],1)}
+  const top=el+az*.4;return el>=3&&p>=.04||az>=5||el>=1&&p>=.12?{t,el,az,b:r.aktif,pb:T.parca?b:null,v:T.kolay*(p+top/n)}:null}).filter(Boolean).sort((a,c)=>c.v-a.v).slice(0,5)}
+
 {
 const $=s=>document.querySelector(s), E=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const KAYIT="ariza-teshis-1";
@@ -1651,7 +1717,7 @@ let D={ekran:"ana",y:[],sec:[],kos:[]};
 try{const k=JSON.parse(localStorage.getItem(KAYIT));if(k&&typeof k==="object"&&EKRAN_AD.has(k.ekran)){
   // 3.0 öncesi kayıt: tek belirti (b) ve ona ait yanıtlar
   if(!Array.isArray(k.sec)){k.sec=k.b?[k.b]:[];k.y=(k.y||[]).map(y=>({...y,b:k.b}))}
-  k.kos=(k.kos||[]).filter(c=>KOSUL[c]);k.sec=k.sec.filter(x=>GOZLEM[x]);k.y=(k.y||[]).filter(y=>y.g?GOZLEM[y.g]:belirtiBul(y.b)&&SORU[y.q]&&(y.o==null||SORU[y.q].o[y.o]));
+  k.kos=(k.kos||[]).filter(c=>KOSUL[c]);k.sec=k.sec.filter(x=>GOZLEM[x]);k.y=(k.y||[]).filter(y=>y.t?TUR[y.t]&&(y.k||y.kod||TUR[y.t].s[y.o]):y.g?GOZLEM[y.g]:belirtiBul(y.b)&&SORU[y.q]&&(y.o==null||SORU[y.q].o[y.o]));
   if(!k.sec.length&&["teshis","kayit","zaman"].includes(k.ekran))k.ekran="belirti";D=k}}catch{}
 const kaydet=()=>{try{localStorage.setItem(KAYIT,JSON.stringify(D))}catch{}};
 // Türün etiketleri: hangi belirtilerin gösterileceğini bunlar belirler
@@ -1678,13 +1744,13 @@ const EKRAN={
  belirti(){const t=turBul(D.tur);
   return[bas("Ne fark ettin?",t.ad),`<div class="ic">${t.ek.not?`<p class="not"><b>Önce oku.</b> ${E(t.ek.not)}</p>`:""}<p class="soluk ust">Gördüğün, duyduğun her şeyi seç. Ne kadar çok belirti seçersen ortak sebep o kadar çabuk bulunur.</p><input type="search" id="ara" placeholder="Örnek: farlar soluk, stop ediyor" aria-label="Belirti ara" autocomplete="off" value="${E(D.ara||"")}"><div id="liste"></div></div><div class="alt-bar" id="secili"></div>`]},
  zaman(){return[bas("Ne zaman oluyor?",secAd()),`<div class="ic"><p class="soluk ust">Belli bir şarta bağlı değilse “Sürekli” seç. Bilmiyorsan boş bırak.</p><div class="cip">${Object.entries(KOSUL).map(([k,[ad]])=>`<button data-kos="${k}" aria-pressed="${D.kos.includes(k)}">${E(ad)}</button>`).join("")}</div></div><div class="alt-bar"><button class="ana" data-is="teshis">${D.kos.length?"Sebepleri göster":"Bilmiyorum, sebepleri göster"}</button></div>`]},
- teshis(){const r=siradaki(D.sec,D.y,D.kos,gorunur),t=turBul(D.tur),ad=id=>GOZLEM[id].ad,cok=r.obs.length>1,ust=r.acik[0],bit=r.bit,yanMetin=y=>SORU[y.q].o[y.o][2],yb=y=>B_ID[y.b].par;
+ teshis(){const r=siradaki(D.sec,D.y,D.kos,gorunur),t=turBul(D.tur),ad=id=>GOZLEM[id].ad,cok=r.obs.length>1,ust=r.acik[0],bit=r.bit,yanMetin=y=>y.t?turMetin(y):SORU[y.q].o[y.o][2],yb=y=>B_ID[y.b].par,tl=bit||D.turGec||(r.soru?.v===9)?[]:turlar(D.sec,D.y,D.kos,r),isr=(D.tt||[]).filter(y=>tl.some(x=>x.t===y.t));
   // başlıktaki şüphe dağılımı: tek sistemse devre zinciri, birden çoksa sistemler
   const sis={};for(const h of r.acik)sis[sistemAd(h)]=(sis[sistemAd(h)]||0)+h.p;const sl=Object.entries(sis).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.02).slice(0,3);
   const zinDurum=z=>Object.fromEntries(ZINCIR[z].map(h=>{const a=r.acik.filter(c=>c.z===z&&c.h===h),e=r.elenen.some(c=>c.z===z&&c.h===h);return[h,a.length?(a.some(c=>c.derece===2)?["s2","güçlü şüpheli"]:["s1","şüpheli"]):e?["t","temize çıktı"]:["y","aranmıyor"]]}));
   let zin="";if(ust&&sl.length<2){const d=zinDurum(ust.z);zin=`<ul class="zincir k${ZINCIR[ust.z].length}" aria-label="Devre halkaları">${ZINCIR[ust.z].map(h=>`<li class="${d[h][0]}"><i></i>${E(h)}<span class="gizli">, ${d[h][1]}</span></li>`).join("")}</ul>`}
   else if(sl.length)zin=`<div class="sis"><p>Şüphe nerede toplanıyor?</p>${sl.map(([a,p])=>`<div><span>${E(a)}</span><i style="width:${Math.max(4,Math.round(p*100))}%"></i></div>`).join("")}</div>`;
-  const dl=h=>{const s=sebMetin(h),des=h.des.map(i=>D.y[i]).filter(y=>y&&y.q&&y.o!=null),kar=h.kar.map(i=>D.y[i]).filter(Boolean);
+  const dl=h=>{const s=sebMetin(h),des=h.des.map(i=>D.y[i]).filter(y=>y&&(y.t||y.q&&y.o!=null)),kar=h.kar.map(i=>D.y[i]).filter(Boolean);
    return`<dl>${cok?`<dt>Açıkladığı belirtiler</dt><dd>${h.ac.map(ad).map(E).join("<br>")}</dd>${h.yok.length?`<dt>Açıklamadığı</dt><dd>${h.yok.map(ad).map(E).join("<br>")}</dd>`:""}`:""}${des.length?`<dt>Destekleyen yanıtların</dt><dd>${des.map(y=>E(yanMetin(y))).join("<br>")}</dd>`:""}${kar.length?`<dt>Zayıflatan yanıtların</dt><dd>${kar.map(y=>y.g?`${E(ad(y.g))}: yok`:E(yanMetin(y))).join("<br>")}</dd>`:""}<dt>Neden olur?</dt><dd>${E(s.n)}</dd><dt>Nasıl kontrol edilir?</dt><dd>${E(s.k)}</dd><dt>Ne yapılır?</dt><dd>${E(s.o)}</dd></dl>`};
   const alt=h=>[sistemAd(h),!cok&&yerAd(h)===r.obs[0].ad?"":yerAd(h),cok?`${r.obs.length} belirtinin ${h.ac.length===r.obs.length?"hepsini":h.ac.length+" tanesini"} açıklar`:""].filter(Boolean).join(". ");
   const kart=(h,i)=>`<details class="sb d${h.derece}" data-c="${E(h.k)}"><summary><span class="no">${i+1}</span><span class="ad">${E(sebMetin(h).a)}<small>${E(alt(h))}</small></span><span class="et">${["Zayıf","Olası","Önce buna bak"][h.derece]}</span></summary>${dl(h)}</details>`;
@@ -1695,16 +1761,18 @@ const EKRAN={
   if(son){if(bit.length>1)h+=`<p class="not"><b>${bit.length} ayrı arıza görünüyor.</b> Bu belirtileri tek sebep açıklamıyor. Her birini ayrı onar.</p>`;
    h+=bit.map(x=>`<div class="sonuc"><p>${E(alt(x))}</p><h2>${E(sebMetin(x).a)}</h2>${dl(x)}</div>`).join("")+`<p class="soluk">Onardıktan sonra bütün belirtileri yeniden dene. Biri sürüyorsa yalnız onu seçip yeniden başla.</p>`;
    if(r.soru)h+=`<button class="duz" data-is="devam">Emin değilim, soru sormaya devam et</button>`}
-  if(r.acik.length&&!(son&&r.acik.length===bit.length)){const guc=r.acik.filter(x=>!(son&&bit.includes(x))),on=guc.filter((x,i)=>i<3||(x.derece&&i<8)),kal=guc.filter(x=>!on.includes(x));
-   h+=son?`<h2>Diğer olasılıklar</h2>`:`<h2>${r.acik.length>1?`${r.acik.length} olası sebep`:"Olası sebep"}</h2><p class="soluk">${cok?"En çok belirtiyi açıklayan üstte.":"Kontrol sırasına göre."} Ayrıntı için dokun.</p>`;
-   h+=on.map(kart).join("")+(kal.length?`<details class="gr" data-c="zayif"><summary>Daha zayıf olasılıklar<small>${kal.length}</small></summary>${kal.map((x,i)=>kart(x,i+on.length)).join("")}</details>`:"")}
+  if(r.acik.length&&!(son&&r.acik.length===bit.length)){const guc=r.acik.filter(x=>!(son&&bit.includes(x))),on=guc.filter((x,i)=>i<(tl.length?3:5)),kal=guc.filter(x=>!on.includes(x));
+   h+=turKart(tl,isr,r)+(son?`<h2>Diğer olasılıklar</h2>`:`<h2>${r.acik.length>1?`En olası ${on.length} sebep`:"Olası sebep"}</h2><p class="soluk">${cok?"En çok belirtiyi açıklayan üstte.":"Kontrol sırasına göre."} Ayrıntı için dokun.</p>`);
+   h+=on.map(kart).join("")+(kal.length?`<details class="gr" data-c="zayif"><summary>${son?"Kalanlar":"Geri planda kalan adaylar"}<small>${kal.length}</small></summary>${kal.map((x,i)=>kart(x,i+on.length)).join("")}</details>`:"")}
   if(!r.soru&&!son&&r.acik.length)h+=`<p class="not notr">Sorular bitti. Kalan sebepleri yukarıdaki sırayla kontrol et.</p>`;
-  if(r.soru&&!son){const u=r.soru,q=u.q&&SORU[u.q],konu=q&&cok&&r.aktif.includes(u.b)?B_ID[u.b].ad:"";
+  if(tl.length){const n=isr.length?hesapla(D.sec,[...D.y,...isr],D.kos).acik.length:0;h+=`</div><div class="alt-bar">${isr.length?`<p class="say">${isr.length} kontrol işaretli. <b>${r.acik.length} aday → ${n} aday</b></p><button class="ana" data-is="turUygula">İşaretlediklerimi uygula</button>`:`<button class="duz tam" data-is="turGec">Bunları yapamıyorum, tek tek sor</button>`}</div><div class="ic">`}
+  else if(r.soru&&!son){const u=r.soru,q=u.q&&SORU[u.q],konu=q&&cok&&r.aktif.includes(u.b)?B_ID[u.b].ad:"";
    h+=`</div><section class="soru" aria-label="Sebepleri ayıran soru"><p class="tur">${q?(q.olc?"Ölçüm":"Kontrol")+(konu?`: ${E(konu)}`:""):"Bu da oluyor mu?"}</p><h3>${E(q?doldur(q.s,yb(u)):ad(u.g))}</h3>${q?.n?`<p class="olc">${E(doldur(q.n,yb(u)))}</p>`:""}<div class="cev">${q?q.o.map((o,i)=>`<button data-o="${i}">${E(doldur(o[0],yb(u)))}</button>`).join(""):`<button data-o="0">Evet, oluyor</button><button data-o="1">Hayır</button>`}<button class="at" data-o="">${q?"Atla":"Bilmiyorum"}</button></div>${q?dersBag(u.q):""}<details><summary>Bunu neden soruyor?</summary><p>${q?E(doldur(q.w,yb(u))):"Kalan sebeplerin bir bölümü bu belirtiyi de yapar, bir bölümü yapmaz. Yanıtın listeyi en hızlı ikiye ayırıyor."}</p></details></section><div class="ic">`}
+  if(D.turGec&&!son&&turlar(D.sec,D.y,D.kos,r).length)h+=`<button class="duz" data-is="turlar">Toplu kontrollere dön</button>`;
   const sz=ust&&SEMA[ust.z]&&!SEMA_YOK.includes(ust.b)?ust.z:null;
   if(sz){const renk={};for(const [x,[c]] of Object.entries(zinDurum(sz)))renk[x]={s2:"r2",s1:"r1",t:"r0"}[c]||"";h+=`<details class="sb semad" data-c="sema"><summary><span class="ad">${E(SEMA[sz].ad)}: devre şeması ve ölçüm noktaları</span><span class="et">Aç</span></summary><p class="soluk">Kırmızı: şüpheli. Soluk: temize çıktı.</p>${semaCiz(sz,renk)}</details>`}
-  if(r.elenen.length)h+=`<details class="gr" data-c="elenen"><summary>Elenenler ve nedenleri<small>${r.elenen.length}</small></summary>${r.elenen.map(x=>{const y=D.y[x.el];return`<div class="el"><b>${E(sebMetin(x).a)}</b>${yerAd(x)?`<small>${E(yerAd(x))}</small>`:""}<p>${E(y?.q?yanMetin(y):"")}</p></div>`}).join("")}</details>`;
-  if(D.y.length)h+=`<details class="gr" data-c="yanit"><summary>Yanıtların<small>${D.y.length}</small></summary><ul class="yan">${D.y.map((y,i)=>`<li><b>${E(y.g?ad(y.g):doldur(SORU[y.q].s,yb(y)))}</b>${y.o==null?"Atlandı":y.g?["Oluyor","Olmuyor"][y.o]:E(doldur(SORU[y.q].o[y.o][0],yb(y)))}<br><button class="duz" data-sil="${i}">Bu yanıtı sil</button></li>`).join("")}</ul><button class="duz" data-is="temizle">Bütün yanıtları temizle</button></details>`;
+  if(r.elenen.length)h+=`<details class="gr" data-c="elenen"><summary>Elenenler ve nedenleri<small>${r.elenen.length}</small></summary>${r.elenen.map(x=>{const y=D.y[x.el];return`<div class="el"><b>${E(sebMetin(x).a)}</b>${yerAd(x)?`<small>${E(yerAd(x))}</small>`:""}<p>${E(y&&!y.g?yanMetin(y):"")}</p></div>`}).join("")}</details>`;
+  if(D.y.length)h+=`<details class="gr" data-c="yanit"><summary>Yanıtların<small>${D.y.length}</small></summary><ul class="yan">${D.y.map((y,i)=>`<li><b>${E(y.t?TUR[y.t].ad:y.g?ad(y.g):doldur(SORU[y.q].s,yb(y)))}</b>${y.t?E(turMetin(y)):y.o==null?"Atlandı":y.g?["Oluyor","Olmuyor"][y.o]:E(doldur(SORU[y.q].o[y.o][0],yb(y)))}<br><button class="duz" data-sil="${i}">Bu yanıtı sil</button></li>`).join("")}</ul><button class="duz" data-is="temizle">Bütün yanıtları temizle</button></details>`;
   h+=`<h2>Arızayı buldun mu?</h2><button class="ana" data-is="kayit">Deftere kaydet</button>`;
   const gz=[...new Set([...r.obs.filter(o=>o.ana).map(o=>B_ID[o.ana].z),...r.acik.slice(0,2).map(x=>x.z)])].filter(z=>GUVEN[z]).slice(0,4);
   h+=`<h2>Güvenlik</h2>${gz.map(z=>`<p class="soluk" style="margin-bottom:8px">${E(GUVEN[z])}</p>`).join("")}${t.ek.not?`<p class="soluk">${E(t.ek.not)}</p>`:""}</div>`;
@@ -1713,7 +1781,7 @@ const EKRAN={
   <button class="ana" data-is="semalar">Devre şemalarını aç</button><h2>Belirtiden sebebe gider</h2><p>Sana hangi sistemin bozuk olduğunu sormaz, çünkü aradığın yanıt odur. Fark ettiğin her belirti, onu yapabilecek bütün sebepleri hangi sistemde olursa olsun aynı listeye koyar.</p>
   <h2>Ortak sebep neden öne çıkar?</h2><p>Farlar soluk, marş yavaş ve göstergeler oynuyorsa üç parçanın aynı gün bozulması zayıf olasılıktır. Üçünü birden açıklayan tek bir akü başlığı veya şase daha olasıdır. Bu yüzden bir sebebin puanı, belirtileri ne kadar iyi açıkladığının çarpımıdır. Açıklayamadığı her belirti puanını düşürür.</p>
   <h2>Ne eler, ne düşürür?</h2><p>Bir sebep, belirtilerden birini açıklamıyor diye elenmez. İki arıza bir arada olabilir. Yalnız ölçüm veya açık bir gözlem sebebi eler. Diğer yanıtlar puanı artırır veya azaltır.</p>
-  <h2>Sıradaki soru nasıl seçilir?</h2><p>Uygulama her soru için “yanıt ne olursa olsun geriye ne kadar belirsizlik kalır?” diye hesaplar ve belirsizliği en çok azaltan soruyu sorar. Buna bilgi kazancı denir. Gözle bakmak ölçmekten, ölçmek parça sökmekten kolaydır. Yakın durumda kolay olanı seçer.</p>
+  <h2>Neden önce toplu kontrol?</h2><p>Usta sigortaları tek tek düşünmez, kutuyu baştan sona tarar. Uygulama da önce böyle işleri önerir. Her kontrolün kaç adayı elediğine ve ne kadar kolay olduğuna bakıp sıralar. Ölçülen şey elenir, yalnız gözle bakılan geriletilir. Arıza gelip gidiyorsa o an sağlam çıkan bağlantı da kesin elenmez.</p><h2>Sıradaki soru nasıl seçilir?</h2><p>Toplu kontrollerden sonra kalanlar için uygulama her soru için “yanıt ne olursa olsun geriye ne kadar belirsizlik kalır?” diye hesaplar ve belirsizliği en çok azaltan soruyu sorar. Buna bilgi kazancı denir. Gözle bakmak ölçmekten, ölçmek parça sökmekten kolaydır. Yakın durumda kolay olanı seçer.</p>
   <h2>Puanlar tahmindir</h2><p>Başlangıç puanları ölçülmüş istatistik değildir, sık görülen ve kolay kontrol edilen sebebe yüksek verilmiştir. Son sözü ölçüm söyler.</p>
   <h2>Devre bir zincirdir</h2><p>Akım aküden çıkar; sigorta, kumanda, röle, kablo ve soketten geçip lambaya ulaşır, şase üzerinden aküye döner. Tek halka koparsa akım durur. Uygulama her sebebi bu zincirin bir halkasına bağlar.</p>
   <h2>Çalışan parça ortak halkaları aklar</h2><p>Sol uzun far yanmıyor ama sağ yanıyorsa, ikisini birden besleyen röle ve kumanda çalışıyordur. Uygulama onları listeden çıkarır.</p>
@@ -1725,6 +1793,11 @@ const EKRAN={
   <h2>Sınırı</h2><p>Belirtiler tek sebeple açıklanamıyorsa uygulama ayrı arızalar gösterir. Aynı anda ikiden çok arıza varsa sonuç güvenilir olmayabilir. Verilen volt değerleri genel değerlerdir. Aracının servis kitabındaki değer farklıysa onu kullan.</p>
   <h2>İnternetsiz çalışma ve güncelleme</h2><p>Bütün belirti ve sebepler uygulamanın içindedir, sunucuya bir şey gönderilmez. Seçimlerin ve arıza defterin yalnız bu telefonda saklanır.</p><p class="soluk">Sürüm ${E(SURUM)}</p></div>`]}
 };
+// --- toplu kontroller
+const turMetin=y=>y.k?`Kusur burada bulundu: ${kayitAd({...KIMLIK[y.k],k:y.k})}.`:y.kod?`Arıza kodu gösteriyor: ${parcaAd(y.kod)}.`:TUR[y.t].s[y.o][2];
+const parcaAd=b=>{const p=B_ID[b].par;return p.Sensor||p.Parca||p.parca||B_ID[b].ad};
+const turKart=(tl,isr,r)=>!tl.length?"":`<h2>Önce toplu kontroller</h2><p class="soluk">${r.acik.length} aday var. Bunlar tek seferde çok adayı eler. Yaptıklarını işaretle, yapmadığını boş bırak.</p>${tl.map(x=>{const T=TUR[x.t],m=isr.find(y=>y.t===x.t),bl=turBulAday(x.t,r.acik).slice(0,12),kd=T.kod?kodAday(r.acik):[];
+ return`<div class="turk"><h3>${E(T.ad)}</h3><p class="soluk">${x.el?`${T.parca?"En çok ":""}${x.el} adayı eler`:""}${x.el&&x.az?", ":""}${x.az?`${x.az} adayı geriletir`:""}. ${E(T.alet)}.</p>${x.pb?`<p class="soluk">Bakılacak: ${E(x.pb.map(b=>B_ID[b].ad).join(", "))}</p>`:""}<details data-c="tn-${x.t}"><summary>Nasıl yapılır?</summary><ol>${T.nasil.map(n=>`<li>${E(n)}</li>`).join("")}</ol></details><div class="cev">${T.s.map((o,i)=>`<button data-tur-t="${x.t}" data-to="${i}" aria-pressed="${m?.o===i}">${E(o[0])}</button>`).join("")}${bl.length||kd.length?`<button data-bul="${x.t}" aria-expanded="${D.tb===x.t}">${T.kod?"Kod var":"Kusur buldum"}</button>`:""}</div>${D.tb===x.t?`<div class="bul"><p>${T.kod?"Kod hangisini gösteriyor?":"Ne buldun?"}</p>${kd.map(b=>`<button class="sec" data-kod="${b}">${E(parcaAd(b))}</button>`).join("")}${bl.map(h=>`<button class="sec" data-kusur="${E(h.k)}">${E(kayitAd(h))}</button>`).join("")}<p class="soluk">Bulduğun şey burada yoksa önce onu onar ve belirtiyi yeniden dene.</p></div>`:""}</div>`}).join("")}`;
 const gorunur=o=>{const t=turBul(D.tur);if(t.ek.marsYok&&(!o.ana||(B_ID[o.ana].z!=="lamba"&&o.ana!=="yuk-yanlis")))return false;return!t.p||o.kim.some(k=>t.et.includes(k))};
 const secAd=()=>D.sec.length===1?GOZLEM[D.sec[0]].ad:`${D.sec.length} belirti seçili`;
 const gsira=t=>t.p==="dorse"?"rfbimhedsak":t.et?.includes("akulu")?"amhbeidsfrk":"mhbeidsrfak";
@@ -1823,12 +1896,16 @@ EKRAN.ders=()=>{const d=DERS[D.ders]||DERS.dusum,l=(a,t="ul")=>`<${t}>${a.map(x=
  return[bas(d.ad,"Ölçüm dersi"),`<div class="ic metin ders"><figure class="sema">${sekil(d)}<figcaption>${E(d.alt)}</figcaption></figure><h2>Mantığı</h2>${d.neden.map(x=>`<p>${E(x)}</p>`).join("")}<h2>Hazırlık</h2><p>${E(d.hazir)}</p><h2>Adımlar</h2>${l(d.adim,"ol")}<h2>Okuduğun değer ne demek?</h2><dl>${d.sonuc.map(([a,b])=>`<dt>${E(a)}</dt><dd>${E(b)}</dd>`).join("")}</dl><h2>Sık yapılan hatalar</h2>${l(d.hata)}</div>`]};
 const dersBag=q=>{const k=Object.keys(DERS).find(k=>DERS[k].soru.includes(q));return k?`<button class="duz" data-ders="${k}">Nasıl ölçülür? ${E(DERS[k].ad)} dersi</button>`:""};
 
-const IS={geri,dersler:()=>git({ekran:"dersler"}),kod:()=>git({kOnce:D.ekran,ekran:"kod"}),defter:()=>git({dOnce:D.ekran,ekran:"defter"}),semalar:()=>git({ekran:"semalar"}),kayit:()=>git({ekran:"kayit"}),paylas,mantik:()=>git({onceki:D.ekran,ekran:"mantik"}),hepsi:()=>{D.hepsi=true;listele();kaydet()},zaman:()=>git({ekran:"zaman"}),teshis:()=>git({ekran:"teshis",geldi:"zaman",devam:false}),ekle:()=>git({ekran:"belirti",ara:""}),devam:()=>{D.devam=true;ciz(true)},temizle:()=>{D.y=[];D.devam=false;ciz(true)}};
+const IS={geri,dersler:()=>git({ekran:"dersler"}),kod:()=>git({kOnce:D.ekran,ekran:"kod"}),defter:()=>git({dOnce:D.ekran,ekran:"defter"}),semalar:()=>git({ekran:"semalar"}),kayit:()=>git({ekran:"kayit"}),paylas,mantik:()=>git({onceki:D.ekran,ekran:"mantik"}),hepsi:()=>{D.hepsi=true;listele();kaydet()},zaman:()=>git({ekran:"zaman"}),teshis:()=>git({ekran:"teshis",geldi:"zaman",devam:false,turGec:false,tt:[],tb:null}),ekle:()=>git({ekran:"belirti",ara:""}),turGec:()=>{D.turGec=true;D.tt=[];ciz(true)},turlar:()=>{D.turGec=false;ciz(true)},turUygula:()=>{D.y.push(...D.tt);D.tt=[];D.tb=null;ciz(true)},devam:()=>{D.devam=true;ciz(true)},temizle:()=>{D.y=[];D.devam=false;ciz(true)}};
 document.addEventListener("click",ev=>{const n=ev.target.closest("button");if(!n)return;const d=n.dataset;
+ const ayni=s=>{const y=scrollY;ciz();scrollTo(0,y);document.querySelector(s)?.focus({preventScroll:true})},aktif=()=>hesapla(D.sec,D.y,D.kos).aktif;
  if(d.is)IS[d.is]?.();
+ else if(d.turT){const v=(D.tt||[]).find(y=>y.t===d.turT);D.tt=(D.tt||[]).filter(y=>y.t!==d.turT);if(v?.o!==+d.to)D.tt.push({t:d.turT,o:+d.to,b:aktif()});ayni(`[data-tur-t="${d.turT}"][data-to="${d.to}"]`)}
+ else if(d.bul){D.tb=D.tb===d.bul?null:d.bul;ayni(`[data-bul="${d.bul}"]`)}
+ else if(d.kusur||d.kod){D.y.push(...(D.tt||[]).filter(y=>y.t!==D.tb),d.kusur?{t:D.tb,k:d.kusur}:{t:D.tb,kod:d.kod});D.tt=[];D.tb=null;ciz(true)}
  else if(d.grup)git({ekran:"tur",grup:+d.grup});
  else if(d.tur){const t=turBul(d.tur);git({ekran:"belirti",tur:d.tur,sonTur:t.g?d.tur:D.sonTur,grup:t.g?TURLER.indexOf(t.g):D.grup,ara:"",hepsi:false,sec:[],kos:[],y:[],acik:null,devam:false})}
- else if(d.b)git({ekran:"teshis",sec:[d.b],kos:[],y:[],devam:false,geldi:D.ekran});
+ else if(d.b)git({ekran:"teshis",sec:[d.b],kos:[],y:[],devam:false,turGec:false,tt:[],tb:null,geldi:D.ekran});
  else if(d.goz){const v=D.sec.includes(d.goz);D.sec=v?D.sec.filter(x=>x!==d.goz):[...D.sec,d.goz];D.devam=false;const x=scrollY;listele();scrollTo(0,x);(document.querySelector(`#liste [data-goz="${d.goz}"]`)||$("#ara")).focus({preventScroll:true});kaydet()}
  else if(d.kos){D.kos=D.kos.includes(d.kos)?D.kos.filter(x=>x!==d.kos):d.kos==="surekli"?["surekli"]:[...D.kos.filter(x=>x!=="surekli"),d.kos];ciz();$(`[data-kos="${d.kos}"]`).focus({preventScroll:true})}
  else if(d.cikar){if(D.sec.length<2)return git({ekran:"belirti",ara:""});D.sec=D.sec.filter(x=>x!==d.cikar);D.devam=false;ciz()}
