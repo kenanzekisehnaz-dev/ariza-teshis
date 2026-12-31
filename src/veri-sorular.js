@@ -153,7 +153,7 @@ const SORU = {
   ["Bastı",{kalan:["emniyet"]},"Şart sağlanınca çalıştı."],["Basmadı",{azal:["emniyet"]},"Şartlar tamam görünüyor ama sensörü yine de bozuk olabilir."]]},
  kilit:{s:"Göstergede anahtar veya kilit simgesi yanıyor ya da yanıp sönüyor mu?",w:"Bu simge, aracın anahtarı tanımadığını gösterir.",ister:["ecu"],o:[
   ["Evet",{cok:["ecu"]},"Araç marş izni vermiyor olabilir."],["Hayır",{azal:["ecu"]},"Anahtar tanıma sorunu görünmüyor."]]},
- akuolc:{s:"Araç dinlenmişken akü uçlarında kaç volt var?",w:"Yüksüz voltaj akünün doluluğunu gösterir, gücünü göstermez.",olc:1,ister:["akubos","kalin","sarjdusuk"],n:"Yeni durmuş araçta farları bir dakika yakıp söndür, sonra ölç.",o:[
+ akuolc:{s:"Araç dinlenmişken akü uçlarında kaç volt var?",w:"Yüksüz voltaj akünün doluluğunu gösterir, gücünü göstermez.",olc:1,ister:["akubos","kalin","sarjdusuk"],n:"En doğrusu birkaç saat durmuş araçta ölçmektir. Yeni durduysa farları bir dakika yakıp söndür, iki dakika bekle, sonra ölç. AGM aküde dolu değer yaklaşık 0,2 V daha yüksektir.",o:[
   ["12,4 V ve üstü (24 V'ta 24,8 V)",{azal:["akubos"]},"Akü dolu görünüyor ama yük altında çökebilir, elenmedi."],
   ["12,2 V altı (24 V'ta 24,4 V)",{cok:["akubos"],art:["sarjdusuk"]},"Akü yarıdan az dolu."],
   ["Arada",{art:["akubos"]},"Akü tam dolu değil."]]},
@@ -239,8 +239,8 @@ const SORU = {
   ["Geçiyor",{ele:["akubozuk"]},"Akü sağlam."],["Geçmiyor",{kalan:["akubozuk","dengesiz"],cok:["akubozuk"]},"Akü enerjiyi tutamıyor."]]},
  devirle:{s:"Devir arttıkça voltaj sürekli yükseliyor mu?",w:"Sağlam regülatör devir artsa da voltajı sabit tutar.",olc:1,ister:["regulator"],o:[
   ["Yükseliyor, durmuyor",{cok:["regulator"],azal:["sarjsase","kisatur","kutup","gosterge"]},"Voltaj sınırlanmıyor."],["Bir değerde sabitleniyor",{azal:["regulator"]},"Regülatör ayarlıyor."]]},
- ikiaku:{s:"İki aküyü ayrı ayrı ölç. Fark ne kadar?",w:"Seri akülerde toplam voltaj normal görünürken biri boş olabilir.",olc:1,ister:["dengesiz","tekaku","akubozuk"],o:[
-  ["0,3 V'tan fazla",{cok:["dengesiz","tekaku"],art:["akubozuk"]},"Yük iki aküye eşit dağılmıyor."],["Neredeyse eşit",{ele:["dengesiz","tekaku"]},"Aküler dengeli."],["12 V sistem, tek akü",{ele:["dengesiz","tekaku"]},"Bu araçta seri akü yok."]]},
+ ikiaku:{s:"Araç birkaç saat durmuşken iki aküyü ayrı ayrı ölç. Fark ne kadar?",w:"Seri akülerde toplam voltaj normal görünürken biri boş olabilir.",olc:1,ister:["dengesiz","tekaku","akubozuk"],o:[
+  ["0,2 V'tan fazla",{cok:["dengesiz","tekaku"],art:["akubozuk"]},"Yük iki aküye eşit dağılmıyor."],["Neredeyse eşit",{ele:["dengesiz","tekaku"]},"Aküler dengeli."],["12 V sistem, tek akü",{ele:["dengesiz","tekaku"]},"Bu araçta seri akü yok."]]},
  ortauc:{s:"İki akünün arasındaki köprüye bağlı ek bir kablo var mı?",w:"Bu kablo 12 V'u tek aküden çeker.",ister:["tekaku"],o:[
   ["Var",{kalan:["tekaku"]},"Yük yalnız bir aküye biniyor."],["Yok",{ele:["tekaku"]},"Tek aküden çekim yok."]]},
  sesne:{s:"Ses ne zaman çıkıyor?",w:"Kayış yük altında, rulman ise sürekli ses yapar.",o:[

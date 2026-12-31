@@ -9,7 +9,7 @@ for(const surum of process.argv.slice(2)){
  const T=t=>p.getByRole("button",{name:t}).first().click(), V=()=>p.evaluate(()=>SURUM);
  await p.goto(url);await p.evaluate(()=>navigator.serviceWorker.ready);const once=await V();
  await T("Kamyon ve çekici");await T("Damperli kamyon");await p.fill("#ara","sol uzun");await T("Sol uzun far yanmıyor");await T("Yanıyor");
- const say=()=>p.evaluate(()=>[document.querySelector("h1").innerText,document.querySelectorAll("main .sb").length].join(" / ")),d1=await say();
+ const say=()=>p.evaluate(()=>[document.querySelector("h1").innerText,document.querySelectorAll("main .sb:not(.semad)").length].join(" / ")),d1=await say();
  kok="docs/";await p.reload();await p.locator(".haber button").click({timeout:8000});await p.waitForFunction(v=>typeof SURUM!=="undefined"&&SURUM!==v,once,{timeout:8000});
  const d2=await say(),yeni=await V();srv.close();srv.closeAllConnections();await c.setOffline(true);await p.reload();const son=await V(),kutu=await p.evaluate(()=>caches.keys());
  const ok=d1===d2&&son===yeni&&kutu.length===1&&!h.length;if(!ok)kotu=1;console.log(ok?"TAMAM":"HATA",once,"→",yeni,"|",d1,"|",d2,"| internetsiz:",son,kutu,h);await c.close();

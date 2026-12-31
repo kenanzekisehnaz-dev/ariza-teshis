@@ -8,6 +8,9 @@
 - `src/veri-paket1.js`: güç dağıtımı, gösterge, silecek, korna ve emniyet içeriği.
 - `src/veri-paket2.js`: ön ısıtma, klima, hidrolik kumanda, CAN ve motor sensörleri.
 - `src/veri-paket3.js`: kabin, şanzıman, hava, süspansiyon, takograf, ABS/EBS, egzoz arıtma, yük/limit, üst yapı, soğutucu ünite, akülü makine.
+- `src/veri-kodlar.js`: J1939 arıza kodları (SPN ve FMI). `src/veri-sema.js`: devre şemaları.
+- `src/ekler.js`: arıza kodu, arıza defteri ve şema ekranları.
+- `KAYNAKLAR.md`: ölçüm değerlerinin ve kodların kaynakları.
 - `src/motor.js`: yanıtlara göre sebepleri puanlayan ve eleyen teşhis motoru.
 - `src/arayuz.js`, `src/stil.css`: ekranlar.
 - `docs/`: GitHub Pages'in yayınladığı, üretilmiş sürüm. Elle değiştirilmez.
@@ -18,7 +21,7 @@
 2. `node test.mjs` ile veriyi denetle.
 3. `node build.mjs` ile `docs/` klasörünü üret ve gönder.
 
-`tarayici.mjs`, Playwright ile telefon boyutunda tarayıcı testidir.
+`tarayici.mjs` ve `ekler-test.mjs`, Playwright ile telefon boyutunda tarayıcı testleridir.
 
 Volt değerleri geneldir. Aracın servis kitabındaki değer farklıysa o geçerlidir.
 

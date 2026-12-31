@@ -76,3 +76,18 @@ h1:focus{outline:0}
 .gr summary small{font-weight:400;font-size:14px;color:var(--soft);background:var(--yuz);border-radius:20px;padding:3px 11px}.gr[open]{padding-bottom:14px}.gr[open] summary{border-bottom:2px solid var(--ink)}.gr .sec:last-child{border:0}
 #liste{margin-top:8px}
 @media(min-width:560px){.zincir.k7{grid-template-columns:repeat(7,minmax(0,1fr))}}
+
+/* ekler: şema, kod, defter */
+.sema{margin:8px 0 16px}.sema svg{display:block;width:100%;max-width:400px;margin:auto;color:var(--ink)}
+.sema path,.sema rect,.sema svg circle{fill:none;stroke:currentColor;stroke-width:2.2}
+.sema svg .dl{fill:var(--bg)}.sema svg .no{fill:currentColor}.sema path.kal{stroke-width:5}.sema path.ks{stroke-dasharray:4 4;stroke-width:1.5;opacity:.7}
+.sema text{fill:var(--ink);font-size:13px}.sema .har{text-anchor:middle;font-weight:700}.sema .or{text-anchor:middle}.sema .sag{text-anchor:end}
+.sema .r2,.sema .r1{color:var(--kir)}.sema .r0{opacity:.4}
+.sema svg .nk circle{fill:var(--sari);stroke:var(--siyah);stroke-width:1.5}.sema .nk text{fill:var(--siyah);font-weight:700;text-anchor:middle}
+.sema figcaption{font-size:15px;margin-top:10px}.sema ol{margin:6px 0 10px;padding-left:24px}.sema li{margin-bottom:5px}.sema li::marker{font-weight:700}.sema figcaption p{margin-bottom:10px}
+.semad{margin-top:18px;border-top:1px solid var(--cizgi)}
+.ana{display:block;width:100%;min-height:50px;background:var(--sari);color:var(--siyah);border:0;border-radius:10px;padding:10px 16px;font-weight:700;margin:6px 0 10px}
+.iki{display:grid;grid-template-columns:2fr 1fr;gap:12px}label{display:block;font-weight:600}
+label input,label select,label textarea{display:block;width:100%;min-height:50px;margin-top:4px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:inherit;padding:10px 12px;font:inherit;font-weight:400;font-size:17px}
+.form label{margin-bottom:16px}.kyt{border-bottom:1px solid var(--cizgi);padding:12px 0 4px}.kyt b,.kyt small{display:block}.kyt small{color:var(--soft);font-size:14px}.kyt p{font-size:15px;overflow-wrap:anywhere}
+.defn{background:var(--mavz);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}

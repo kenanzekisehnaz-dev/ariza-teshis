@@ -11,7 +11,7 @@ await S("1");await T("Kamyon ve çekici");await T("Damperli kamyon");await p.fil
 await T("Sol uzun far yanmıyor");await S("3");
 const tas=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
 await T("Yanıyor");await T("Yanıyor");await T("Telli ampul");await T("Sağlam görünüyor");await T("Sağlam");await T("Temiz ve sıkı");await S("4");console.log("taşma",await tas());
-await T("Yok veya çok düşük");await T("Akü voltajına yakın");console.log(await p.locator("main h2").first().innerText(),"|",await p.locator("main .sb").count());
+await T("Yok veya çok düşük");await T("Akü voltajına yakın");console.log(await p.locator("main h2").first().innerText(),"|",await p.locator("main .sb:not(.semad)").count());
 // internetsiz
 srv.close();srv.closeAllConnections();await c.setOffline(true);await p.reload();console.log("çevrimdışı başlık:",await p.locator("h1").innerText());
 await p.goBack();console.log("geri:",await p.locator("h1").innerText());
@@ -34,6 +34,6 @@ console.log("boşluk kalan:",(await q.locator("body").innerText()).match(/\{\w+\
 await q.goBack();await q.fill("#ara","acil");await U("Acil stopa basınca");await q.screenshot({path:"/tmp/10.png"});
 // 3. paket: soğutucu, akülü, yük, takograf ekranları
 const ac=async(g,tur,bel,yan,n)=>{await q.evaluate(()=>localStorage.clear());await q.goto("about:blank");await q.goto(new URL("dist/tek/ariza-teshis.html",import.meta.url).href);await U(g);await U(tur);await q.fill("#ara",bel);await q.locator("#liste .sec").first().click();for(const y of yan)await U(y);await q.screenshot({path:`/tmp/${n}.png`});
- console.log(n,await q.locator("h1").innerText(),"| sebep",await q.locator("main .sb").count(),"| taşma",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth),"| boşluk",(await q.locator("body").innerText()).match(/\{\w+\}|undefined/g))};
+ console.log(n,await q.locator("h1").innerText(),"| sebep",await q.locator("main .sb:not(.semad)").count(),"| taşma",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth),"| boşluk",(await q.locator("body").innerText()).match(/\{\w+\}|undefined/g))};
 await ac("Dorse","Frigorifik","elektrikle",[],"11");await ac("İş makinesi","Forklift","akülü makine hiç",["Hiçbir şey yok"],"12");await ac("İş makinesi","Kule vinç","yük gösterge",[],"13");await ac("Kamyon ve çekici","Çekici","takograf açılmıyor",[],"14");await ac("Kamyon ve çekici","Çöp","PTO devreye",["Evet, girmiyor"],"15");
 console.log("hatalar",h);await b.close();srv.close();srv.closeAllConnections();

@@ -1,8 +1,13 @@
 import fs from "fs";
 const d=new URL("./src/",import.meta.url).pathname;
-const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
+const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
 const {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,belirtiBul,doldur,halka}=new Function(src+";return {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,belirtiBul,doldur,halka}")();
 let hata=0; const h=m=>{hata++;console.log("HATA",m)};
+{const {SPN,FMI,SEMA,SEMA_YOK}=new Function(src+";return {SPN,FMI,SEMA,SEMA_YOK}")();
+ for(const [n,[ad,b]] of Object.entries(SPN))if(!ad||(b&&!belirtiBul(b)))h(`SPN ${n}: ${b}`);
+ for(const b of SEMA_YOK)if(!belirtiBul(b))h("şema yok listesi: "+b);
+ for(const z in ZINCIR){const s=SEMA[z];if(!s){h("şema yok: "+z);continue}for(const [t,ad,k] of [...(s.a||[]),...(s.b||[])])if(ad&&!ZINCIR[z].includes(k))h(`şema ${z}: ${ad} halkası ${k}`);if(s.bag&&(s.a[s.bag[0]][0]!=="kon"||s.b[s.bag[1]][0]!=="bob"))h("şema bağ: "+z)}
+ console.log("SPN",Object.keys(SPN).length,"FMI",Object.keys(FMI).length,"şema",Object.keys(SEMA).length)}
 const say=TURLER.map(g=>g.alt.reduce((n,a)=>n+a.tur.length,0)); console.log("tür",say,"belirti",BELIRTI.length,"sebep",Object.keys(SEBEP).length,"soru",Object.keys(SORU).length);
 if(say.join()!=="29,19,7")h("tür sayısı");
 const ids=TURLER.flatMap(g=>g.alt.flatMap(a=>a.tur.map(t=>t[0]))); if(new Set(ids).size!==55)h("tür id");
