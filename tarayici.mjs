@@ -6,34 +6,27 @@ const srv=http.createServer((q,r)=>{const f="docs/"+(q.url.split("?")[0].slice(1
 const c=await b.newContext({viewport:{width:390,height:780},deviceScaleFactor:1,locale:"tr-TR"}),p=await c.newPage();
 p.on("pageerror",e=>h.push(e.message));p.on("console",m=>m.type()==="error"&&h.push(m.text()));
 await p.goto("http://localhost:8123/");await p.evaluate(()=>navigator.serviceWorker.ready);
-const T=(t)=>p.getByRole("button",{name:t}).first().click(), S=n=>p.screenshot({path:`/tmp/${n}.png`});
-await S("1");await T("Kamyon ve çekici");await T("Damperli kamyon");await p.fill("#ara","sol uzun");await S("2");
-await T("Sol uzun far yanmıyor");await S("3");
-const tas=()=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
-await T("Yanıyor");await T("Yanıyor");await T("Telli ampul");await T("Sağlam görünüyor");await T("Sağlam");await T("Temiz ve sıkı");await S("4");console.log("taşma",await tas());
-await T("Yok veya çok düşük");await T("Akü voltajına yakın");console.log(await p.locator("main h2").first().innerText(),"|",await p.locator("main .sb:not(.semad)").count());
-// internetsiz
-srv.close();srv.closeAllConnections();await c.setOffline(true);await p.reload();console.log("çevrimdışı başlık:",await p.locator("h1").innerText());
-await p.goBack();console.log("geri:",await p.locator("h1").innerText());
-await c.setOffline(false);await new Promise(r=>srv.listen(8123,r));
-// güncelleme
-const sw=fs.readFileSync("docs/sw.js","utf8"),ix=fs.readFileSync("docs/index.html","utf8");
-fs.writeFileSync("docs/sw.js",sw.replace(/ariza-\w{12}/,"ariza-yeni"));fs.writeFileSync("docs/index.html",ix.replace(/SURUM="[\d.]+/,'SURUM="9.9'));
-await p.reload();await p.locator(".haber button").click({timeout:8000});await p.waitForTimeout(1200);await T("Nasıl çalışır");console.log("güncelleme sonrası:",(await p.locator("main").innerText()).match(/Sürüm.*/)[0]);
-fs.writeFileSync("docs/sw.js",sw);fs.writeFileSync("docs/index.html",ix);
-// tek dosya: dorse, kule vinç, git geçişi, 360px, koyu tema
-const c2=await b.newContext({viewport:{width:360,height:640},colorScheme:"dark"}),q=await c2.newPage();q.setDefaultTimeout(6000);q.on("pageerror",e=>h.push(e.message));
-await q.goto(new URL("dist/tek/ariza-teshis.html",import.meta.url).href);const U=t=>q.getByRole("button",{name:t}).first().click();
-await U("Dorse");await U("Lowbed");console.log("dorse belirtileri:",await q.locator("#liste .sec").allInnerTexts());await U("Dorsede hiçbir");await q.screenshot({path:"/tmp/5.png"});
-console.log("taşma360",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
-for(let i=0;i<3;i++)await U("Geri");await U("İş makinesi");await U("Kule vinç");console.log("kule marş var mı:",await q.getByText("Marşa basınca").count());
-await U("Geri");await U("Paletli ekskavatör");await q.fill("#ara","MARŞ basmıyor");console.log("arama:",await q.locator("#liste .sec").allInnerTexts());await U("Marşa basınca hiç");await U("Normal");await q.screenshot({path:"/tmp/6.png"});
-await q.goBack();await q.fill("#ara","sol kısa");await U("Sol kısa far");await U("O da yanmıyor");console.log("geçiş:",await q.locator("h1").innerText());
-await U("Geri");await q.fill("#ara","");await q.screenshot({path:"/tmp/7.png"});await q.locator("summary",{hasText:"Gösterge ve sensörler"}).click();await U("Yağ basıncı ikazı yanıyor");await q.screenshot({path:"/tmp/8.png"});await U("Seviye veya basınç düşük");await q.screenshot({path:"/tmp/9.png"});
-console.log("boşluk kalan:",(await q.locator("body").innerText()).match(/\{\w+\}|undefined/g),"taşma",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
-await q.goBack();await q.fill("#ara","acil");await U("Acil stopa basınca");await q.screenshot({path:"/tmp/10.png"});
-// 3. paket: soğutucu, akülü, yük, takograf ekranları
-const ac=async(g,tur,bel,yan,n)=>{await q.evaluate(()=>localStorage.clear());await q.goto("about:blank");await q.goto(new URL("dist/tek/ariza-teshis.html",import.meta.url).href);await U(g);await U(tur);await q.fill("#ara",bel);await q.locator("#liste .sec").first().click();for(const y of yan)await U(y);await q.screenshot({path:`/tmp/${n}.png`});
- console.log(n,await q.locator("h1").innerText(),"| sebep",await q.locator("main .sb:not(.semad)").count(),"| taşma",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth),"| boşluk",(await q.locator("body").innerText()).match(/\{\w+\}|undefined/g))};
-await ac("Dorse","Frigorifik","elektrikle",[],"11");await ac("İş makinesi","Forklift","akülü makine hiç",["Hiçbir şey yok"],"12");await ac("İş makinesi","Kule vinç","yük gösterge",[],"13");await ac("Kamyon ve çekici","Çekici","takograf açılmıyor",[],"14");await ac("Kamyon ve çekici","Çöp","PTO devreye",["Evet, girmiyor"],"15");
-console.log("hatalar",h);await b.close();srv.close();srv.closeAllConnections();
+const E=(q,f)=>({T:t=>q.getByRole("button",{name:t}).first().click(),S:n=>q.screenshot({path:`/tmp/${n}.png`,fullPage:!!f}),H:()=>q.locator("h1").innerText(),tas:()=>q.evaluate(()=>document.documentElement.scrollWidth-innerWidth),bos:async()=>(await q.locator("body").innerText()).match(/\{\w+\}|undefined|NaN/g),
+ sec:async(...l)=>{for(const a of l){await q.fill("#ara",a);await q.locator("#liste .isr").first().click()}await q.locator('[data-is="zaman"]').click();await q.locator('[data-is="teshis"]').click()},yan:t=>q.locator(".cev button",{hasText:t}).first().click()});
+const bek=(ad,k)=>{console.log(k?"✓":"HATA",ad);if(!k)h.push(ad)};
+const {T,H,S,sec,yan,tas,bos}=E(p);
+await T("Kamyon ve çekici");await T("Damperli kamyon");await sec("sol uzun");await S("t1");bek("tek belirti",await H()==="Sol uzun far yanmıyor");
+await yan("Sağlam");await yan("Yandı");await S("t2");bek("ampul sonucu",(await p.locator(".sonuc h2").innerText())==="Ampul yanmış");bek("taşma",await tas()<=0);
+// internetsiz ve geri
+srv.close();srv.closeAllConnections();await c.setOffline(true);await p.reload();bek("çevrimdışı",await H()==="Sol uzun far yanmıyor");
+await p.goBack();bek("geri: zaman",await H()==="Ne zaman oluyor?");await p.goBack();bek("geri: seçim korunuyor",await p.locator('.isr[aria-pressed="true"]').count()===1);await c.setOffline(false);await new Promise(r=>srv.listen(8123,r));
+// çok belirti
+let n0;const c2=await b.newContext({viewport:{width:360,height:740},colorScheme:"dark"}),q=await c2.newPage();q.setDefaultTimeout(6000);q.on("pageerror",e=>h.push(e.message));const U=E(q),ac=async(g,tur)=>{await q.goto("about:blank");await q.goto(new URL("dist/tek/ariza-teshis.html",import.meta.url).href);await q.evaluate(()=>localStorage.clear());await q.reload();await U.T(g);await U.T(tur)};
+await ac("Kamyon ve çekici","Damperli");await U.sec("bütün lambalar soluk","marş yavaş","göstergelerin hepsi");await U.S("t3");bek("ortak sebep başta",/kutup başı|Akü boş/.test(await q.locator(".sb .ad").first().innerText()));
+for(let n=0;n<10&&!await q.locator(".sonuc").count();n++){const s=await q.locator(".soru h3").innerText();await U.yan(/sarsıntıda kesilip/.test(s)?"Evet":/Nerede kesiliyor/.test(s)?"Kutup başında":/başlıklarını/.test(s)?"Gevşek":/kutbu ile/.test(s)?"0,2":/Atla|Bilmiyorum/)}await U.S("t4");bek("kutup sonucu",/kutup başı/.test(await q.locator(".sonuc h2").innerText()));bek("eklenen belirti listede",await q.locator(".secl li").count()>=3);bek("taşma 360",await U.tas()<=0);
+await q.locator("summary",{hasText:"Seçtiğin"}).click();n0=await q.locator(".secl li").count();await q.locator("[data-cikar]").first().click();bek("belirti çıkarıldı",await q.locator(".secl li").count()===n0-1);await q.locator("summary",{hasText:"Yanıtların"}).click();n0=await q.locator("[data-sil]").count();await q.locator("[data-sil]").first().click();bek("yanıt silindi",await q.locator("[data-sil]").count()===n0-1);
+await U.T("Başka belirti ekle");await U.S("t5");bek("ekleme ekranı",await U.H()==="Ne fark ettin?");
+// iki ayrı arıza
+await ac("Kamyon ve çekici","Çekici");await U.sec("şarj lambası","silecek hiç");for(let n=0;n<12&&!await q.locator(".sonuc").count();n++){const s=await q.locator(".soru h3").innerText();await U.yan(/kayış/i.test(s)?"Kopuk":/sigortası sağlam/.test(s)?"Atmış":/yeni sigorta/.test(s)?"Dayanıyor":/Voltaj göstergesi|Şarj|Farlar/i.test(s)?"Evet":/gerilim/.test(s)?"Yok":/ses geliyor/.test(s)?"Hiç":/Atla|Bilmiyorum/)}
+await U.S("t6");bek("iki ayrı arıza",(await q.locator("main").innerText()).includes("2 ayrı arıza"));
+// tür süzgeci, arama ve her gözlemde boşluk/taşma
+await ac("İş makinesi","Kule vinç");bek("kule vinçte marş yok",await q.getByText("Marşa basınca").count()===0);await ac("Dorse","Lowbed");await U.S("t7");bek("dorse grubu açık",await q.getByText("Dorsede hiçbir lamba").isVisible());
+await ac("İş makinesi","Paletli ekskavatör");await q.fill("#ara","MOTOR çekmiyor");bek("arama",await q.locator("#liste .isr").count()>0);
+const kot=await q.evaluate(async()=>{const o=[];for(const id in GOZLEM){localStorage.setItem("ariza-teshis-1",JSON.stringify({ekran:"teshis",tur:"yok",sec:[id,"hepsi-soluk"].filter((x,i,a)=>a.indexOf(x)===i),kos:["ara"],y:[]}));o.push(id)}return o});
+for(const id of kot.filter((_,i)=>i%8===0)){await q.evaluate(i=>localStorage.setItem("ariza-teshis-1",JSON.stringify({ekran:"teshis",tur:"yok",sec:[i],kos:[],y:[]})),id);await q.reload();await q.evaluate(()=>document.querySelectorAll("details").forEach(d=>d.open=true));const x=await U.bos(),t=await U.tas();if(x||t>0)bek(`${id} ${x} ${t}`,false)}
+console.log("hatalar",h);await b.close();srv.close();srv.closeAllConnections();process.exit(h.length?1:0);
