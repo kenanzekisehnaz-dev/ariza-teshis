@@ -1,11 +1,18 @@
 import fs from "fs";
 const d=new URL("./src/",import.meta.url).pathname;
-const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","veri-ders","veri-gozlem","veri-tur","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
+const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","veri-ders","veri-gozlem","veri-tur","veri-nasil","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
 const {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,siradaki,belirtiBul,doldur,halka,GOZLEM,GOZ_GRUP,GRUP,ACIKLA,KIMLIK,AYNI,AYNI_B,KOSUL,KOK_SORU}=new Function(src+";return {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,siradaki,belirtiBul,doldur,halka,GOZLEM,GOZ_GRUP,GRUP,ACIKLA,KIMLIK,AYNI,AYNI_B,KOSUL,KOK_SORU}")();
 let hata=0; const h=m=>{hata++;console.log("HATA",m)};
 {const {SPN,FMI,SEMA,SEMA_YOK}=new Function(src+";return {SPN,FMI,SEMA,SEMA_YOK}")();
  for(const [n,[ad,b]] of Object.entries(SPN))if(!ad||(b&&!belirtiBul(b)))h(`SPN ${n}: ${b}`);
  {const {DERS}=new Function(src+";return {DERS}")(),g=new Set();for(const k in DERS)for(const q of DERS[k].soru){if(!SORU[q])h(`ders ${k}: ${q}`);if(g.has(q))h("iki derste: "+q);g.add(q)}}
+ // Acemi anlatımı: her toplu kontrolün dersi, her ölçüm sorusunun uç yerleri olmalı
+ {const {DERS,TUR,TUR_DERS,OLC,OLC_TIP}=new Function(src+";return {DERS,TUR,TUR_DERS,OLC,OLC_TIP}")(),CIHAZLI="jsin hsogus adtest dpfsifir cyuk".split(" ");
+  for(const t in TUR)if(!TUR_DERS[t]?.length||TUR_DERS[t].some(k=>!DERS[k]))h("kontrolün dersi yok: "+t);
+  for(const q in SORU)if(SORU[q].olc&&!OLC[q]&&!CIHAZLI.includes(q))h("ölçüm anlatımı yok: "+q);
+  for(const q in OLC){if(!SORU[q]?.olc)h("ölçüm sorusu değil: "+q);if(!OLC_TIP[OLC[q][0]]||OLC[q].slice(1,4).some(x=>!x)||OLC[q].length!==4)h("ölçüm anlatımı eksik: "+q)}
+  for(const k in DERS)for(const a of ["grup","neden","hazir","adim","sonuc","hata"])if(!DERS[k][a]?.length)h(`ders ${k}: ${a} yok`);
+  console.log("ders",Object.keys(DERS).length,"ölçüm anlatımı",Object.keys(OLC).length)}
  for(const b of SEMA_YOK)if(!belirtiBul(b))h("şema yok listesi: "+b);
  for(const z in ZINCIR){const s=SEMA[z];if(!s){h("şema yok: "+z);continue}for(const [t,ad,k] of [...(s.a||[]),...(s.b||[])])if(ad&&!ZINCIR[z].includes(k))h(`şema ${z}: ${ad} halkası ${k}`);if(s.bag&&(s.a[s.bag[0]][0]!=="kon"||s.b[s.bag[1]][0]!=="bob"))h("şema bağ: "+z)}
  console.log("SPN",Object.keys(SPN).length,"FMI",Object.keys(FMI).length,"şema",Object.keys(SEMA).length)}

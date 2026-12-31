@@ -27,11 +27,15 @@ Kontrol tarihi: 31.12.2026. Üreticinin kendi değeri her zaman bunlardan önce 
 | Gerilim düşümü: bağlantı 0 V, kablo 0,2 V, anahtar 0,3 V, şase 0,1 V | Fluke | Derslere eklendi |
 | Akü kutbu ile başlığı arasında kayıp olmamalı, marşa en çok 15 saniye | AA1Car | Uyuyor |
 | 12 V röle bobini 50-120 Ω | O'Reilly Auto Parts | Derse eklendi |
+| Multimetre yuvaları: siyah COM, volt ve ohm VΩ, akım ayrı A yuvası (10 A) | Fluke | Temel derse eklendi |
+| Röle tezgah testi: boşta 30-87 açık, 85-86'ya 12 V verilince tık ve 30-87 kapalı | NAPA | Röle dersine eklendi |
 | Diyotlu rölede yön önemli | Hella röle kataloğu | Derse eklendi |
 | PTO: park freni, boş vites, takoz | Muncie PTO kitabı | Soğukta dönme uyarısı eklendi |
 | Soğutucu ünite kendiliğinden çalışır | Thermo King kitabı | Uyuyor |
 
 ## Kaynakla doğrulanamayanlar
+
+- Acemi derslerindeki el işi sırası (gözle tur, soket açma, hava yolu, EGR ve turbo kolu): genel atölye uygulamasıdır, üretici kitabı değildir.
 
 - Lamba şasesinde kesin arıza saydığımız 0,5 V: Fluke'un genel sınırı şase için 0,1 V'tur. Derste ara bölge (0,1-0,5 V) ayrıca anlatılır.
 - 24 V röle bobininin direnci: kaynak bulunamadı, sayı verilmedi.
