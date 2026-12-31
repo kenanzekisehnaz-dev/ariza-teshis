@@ -2,6 +2,7 @@
 // Fikir: her sebebin bir puanı var. Yanıt ya sebebi temize çıkarır ya da puanını çarpar. Liste her yanıtta baştan hesaplanır,
 // bu yüzden bir yanıtı geri almak için ayrıca "ters işlem" yazmaya gerek yoktur.
 const KAT={cok:10,art:4,azal:.25};
+const halka=(z,id)=>HALKA_EK[z]?.[id]||SEBEP[id].h;
 const belirtiBul=id=>BELIRTI.find(b=>b.id===id);
 const doldur=(t,p)=>t.replace(/\{(\w+)\}/g,(_,k)=>p[k]??"");
 function hesapla(b,yanitlar){
@@ -11,7 +12,7 @@ function hesapla(b,yanitlar){
   if(y.o==null) return; // atlandı
   const e=SORU[y.q].o[y.o][1];
   for(const c of Object.values(st)){
-   if(c.elendi===null&&((e.ele&&e.ele.includes(c.id))||(e.kalan&&!e.kalan.includes(c.id)))) c.elendi=i;
+   if(c.elendi===null&&(!SEBEP[c.id].yalniz||SEBEP[c.id].yalniz===y.q)&&((e.ele&&e.ele.includes(c.id))||(e.kalan&&!e.kalan.includes(c.id)))) c.elendi=i;
    for(const k in KAT) if(e[k]&&e[k].includes(c.id)) c.puan*=KAT[k];
   }
  });

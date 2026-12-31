@@ -1,7 +1,7 @@
 // src içindeki dosyaları tek HTML'de birleştirir. tek/: tek dosya, docs/: telefona kurulabilir sürüm
 import fs from "fs"; import crypto from "crypto";
 const k=new URL("./",import.meta.url).pathname, oku=f=>fs.readFileSync(k+"src/"+f,"utf8"), SURUM=oku("surum.txt").trim();
-const kod=["veri-turler.js","veri-sebepler.js","veri-sorular.js","veri-belirtiler.js","motor.js","arayuz.js"].map(oku).join("\n");
+const kod=["veri-turler.js","veri-sebepler.js","veri-sorular.js","veri-belirtiler.js","veri-paket1.js","motor.js","arayuz.js"].map(oku).join("\n");
 const yap=pwa=>oku("sablon.html").replace("<!--PWA-->",()=>pwa?'<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png"><meta name="apple-mobile-web-app-title" content="Arıza teşhis">\n':"").replace("/*STIL*/",()=>oku("stil.css")).replace("/*KOD*/",()=>`const SURUM=${JSON.stringify(SURUM)};${pwa?"self.PWA=true;":""}\n${kod}`);
 for(const d of["dist/tek","docs"])fs.mkdirSync(k+d,{recursive:true});
 fs.writeFileSync(k+"dist/tek/ariza-teshis.html",yap(false));

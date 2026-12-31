@@ -72,3 +72,7 @@ dt{font-weight:700;margin-top:8px}dd{margin:0}
 .gizli{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h1:focus{outline:0}
 @media(max-height:720px){.soru{position:static;max-height:none}}
+.gr{border-bottom:1px solid var(--cizgi)}.gr summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-size:18px;font-weight:700;cursor:pointer;list-style:none}
+.gr summary small{font-weight:400;font-size:14px;color:var(--soft);background:var(--yuz);border-radius:20px;padding:3px 11px}.gr[open]{padding-bottom:14px}.gr[open] summary{border-bottom:2px solid var(--ink)}.gr .sec:last-child{border:0}
+#liste{margin-top:8px}
+@media(min-width:560px){.zincir.k7{grid-template-columns:repeat(7,minmax(0,1fr))}}

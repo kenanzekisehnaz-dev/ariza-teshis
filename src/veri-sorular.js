@@ -25,7 +25,7 @@ const SORU = {
   ["Sağlam",{ele:["sigorta","kisa"]},"Sigorta sağlam, kısa devre de olsaydı atardı."]]},
  yenisig:{s:"Aynı amperde yeni sigorta takınca ne oluyor?",w:"Yeni sigorta dayanıyorsa arıza geçiciydi. Hemen atıyorsa devrede kısa devre sürüyor.",ister:["kisa"],sonra:["sigorta",0],o:[
   ["Hemen atıyor",{kalan:["kisa"]},"Yeni sigortanın atması kısa devrenin sürdüğünü gösterir."],
-  ["Dayanıyor, lamba yanıyor",{kalan:["sigorta"]},"Yeni sigorta dayandı, devre şu an normal."]]},
+  ["Dayanıyor",{kalan:["sigorta"]},"Yeni sigorta dayandı, devre şu an normal."]]},
  uc:{s:"Lamba açıkken sokette artı uç ile şase ucu arasında kaç volt var?",w:"Bu tek ölçüm devreyi ikiye böler. Gerilim varsa sorun lambada, yoksa lambadan önce veya şasededir.",olc:1,n:"Soket takılıyken, kablonun arkasından ölç. Lamba sökülüyken ölçersen kötü bir bağlantı bile tam voltaj gösterebilir, çünkü akım geçmeyince direnç gerilim düşürmez.",o:[
   ["Akü voltajına yakın",{kalan:["ampul","modul","soket","parca","ampul2"]},"Gerilim ve şase sokete kadar geliyor. Arıza lambada veya soketin temasında."],
   ["Yok veya çok düşük",{ele:["ampul","modul","parca"]},"Lambaya çalışacak gerilim gelmiyor, lamba şüpheli değil."]]},

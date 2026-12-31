@@ -1,6 +1,6 @@
 // 55 araç türü. p: hangi belirtilerin öne çıkacağı ("yol" = trafik lambaları var, "saha" = yalnız çalışma/tepe lambası, "dorse").
 // marsYok: bu türde marş ve şarj devresi yok ya da bu sürümün dışında. not: teşhisten önce bilinmesi gereken.
-const N_AKULU = "Akülü modelde marş motoru ve alternatör yoktur, akü grubu yüksek akım verir. Marş ve şarj belirtileri yalnız dizel, benzinli veya LPG'li model içindir.";
+const N_AKULU = "Akülü modelde marş motoru ve alternatör yoktur, akü grubu yüksek akım verir. Marş ve şarj belirtileri yalnız dizel, benzinli veya LPG'li model içindir. Çekiş aküsü ve sürücü devresi kapsam dışıdır, güç dağıtımı adımlarını onlara uygulama. Akülü modelde gövde çoğunlukla şase değildir, ölçü aletinin eksi ucunu kumanda aküsünün eksisine tut.";
 const N_ADR = "Dolum, boşaltım alanında veya tankta gaz varken elektrik ölçümü yapma, fiş ve sigorta sökme. Kıvılcım patlamaya yol açabilir. Aracı önce güvenli alana al.";
 const N_UST = "Üst yapının çoğu zaman şasiden ayrı sigorta ve röle kutusu olur. Çalışmayan parça üst yapıdaysa önce o kutuya bak.";
 const N_FRIGO = "Soğutucu ünitenin kendi motoru, aküsü ve şarj sistemi olabilir. Bu sürüm araç devresini kapsar, soğutucu üniteyi kapsamaz.";
