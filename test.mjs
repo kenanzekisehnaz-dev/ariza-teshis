@@ -1,10 +1,11 @@
 import fs from "fs";
 const d=new URL("./src/",import.meta.url).pathname;
-const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
+const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-kodlar","veri-sema","veri-ders","motor"].map(f=>fs.readFileSync(d+f+".js","utf8")).join("\n");
 const {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,belirtiBul,doldur,halka}=new Function(src+";return {TURLER,SEBEP,SORU,BELIRTI,ZINCIR,hesapla,belirtiBul,doldur,halka}")();
 let hata=0; const h=m=>{hata++;console.log("HATA",m)};
 {const {SPN,FMI,SEMA,SEMA_YOK}=new Function(src+";return {SPN,FMI,SEMA,SEMA_YOK}")();
  for(const [n,[ad,b]] of Object.entries(SPN))if(!ad||(b&&!belirtiBul(b)))h(`SPN ${n}: ${b}`);
+ {const {DERS}=new Function(src+";return {DERS}")(),g=new Set();for(const k in DERS)for(const q of DERS[k].soru){if(!SORU[q])h(`ders ${k}: ${q}`);if(g.has(q))h("iki derste: "+q);g.add(q)}}
  for(const b of SEMA_YOK)if(!belirtiBul(b))h("şema yok listesi: "+b);
  for(const z in ZINCIR){const s=SEMA[z];if(!s){h("şema yok: "+z);continue}for(const [t,ad,k] of [...(s.a||[]),...(s.b||[])])if(ad&&!ZINCIR[z].includes(k))h(`şema ${z}: ${ad} halkası ${k}`);if(s.bag&&(s.a[s.bag[0]][0]!=="kon"||s.b[s.bag[1]][0]!=="bob"))h("şema bağ: "+z)}
  console.log("SPN",Object.keys(SPN).length,"FMI",Object.keys(FMI).length,"şema",Object.keys(SEMA).length)}

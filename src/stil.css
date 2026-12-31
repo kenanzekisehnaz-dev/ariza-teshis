@@ -91,3 +91,7 @@ h1:focus{outline:0}
 label input,label select,label textarea{display:block;width:100%;min-height:50px;margin-top:4px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:inherit;padding:10px 12px;font:inherit;font-weight:400;font-size:17px}
 .form label{margin-bottom:16px}.kyt{border-bottom:1px solid var(--cizgi);padding:12px 0 4px}.kyt b,.kyt small{display:block}.kyt small{color:var(--soft);font-size:14px}.kyt p{font-size:15px;overflow-wrap:anywhere}
 .defn{background:var(--mavz);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+/* dersler */
+.sema .kbl{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}.sema path.kr{stroke:#d62a16}.sema svg .uc{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}.sema svg .uc.kr{fill:#d62a16}
+.sema rect.alt{fill:var(--sari);stroke:var(--siyah)}.sema rect.ekr{fill:#e9ecdf;stroke:var(--siyah);stroke-width:1.5}.sema .dgr{fill:var(--siyah);font-size:18px;font-weight:700;text-anchor:middle}.sema path.pas{stroke:var(--kir);stroke-width:3}
+.ders ol,.ders ul{padding-left:24px}.ders li{margin-bottom:8px;max-width:65ch}.ders li::marker{font-weight:700}.ders dl{margin:0}.ders dd{padding-bottom:8px;border-bottom:1px solid var(--cizgi)}

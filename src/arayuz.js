@@ -13,7 +13,7 @@ const GUVEN={lamba:"Lambayı ve soketi sökmeden önce kapat, halojen ampulün s
 // --- gezinme: telefonun geri tuşu bir önceki ekrana döner
 let derin=0;
 function ustEkran(){const e=D.ekran;
- if(e==="teshis"){D.ekran=D.geldi==="kod"?"kod":"belirti"}else if(e==="kayit"){D.ekran="teshis"}else if(e==="defter"){D.ekran=D.dOnce||"ana"}else if(e==="kod"){D.ekran=D.kOnce||"ana"}else if(e==="semalar"){D.ekran="mantik"}else if(e==="belirti"){D.ekran=D.tur==="yok"?"ana":"tur"}else if(e==="mantik"){D.ekran=D.onceki||"ana"}else D.ekran="ana"}
+ if(e==="teshis"){D.ekran=D.geldi==="kod"?"kod":"belirti"}else if(e==="kayit"){D.ekran="teshis"}else if(e==="defter"){D.ekran=D.dOnce||"ana"}else if(e==="kod"){D.ekran=D.kOnce||"ana"}else if(e==="ders"){D.ekran=D.dersOnce||"dersler"}else if(e==="semalar"){D.ekran="mantik"}else if(e==="belirti"){D.ekran=D.tur==="yok"?"ana":"tur"}else if(e==="mantik"){D.ekran=D.onceki||"ana"}else D.ekran="ana"}
 function git(y){Object.assign(D,y);try{history.pushState({n:++derin},"")}catch{derin=0}ciz(true)}
 function geri(){if(derin>0)history.back();else{ustEkran();ciz(true)}}
 addEventListener("popstate",()=>{if(derin>0)derin--;if(D.ekran!=="ana"){ustEkran();ciz(true)}});
@@ -22,7 +22,7 @@ addEventListener("popstate",()=>{if(derin>0)derin--;if(D.ekran!=="ana"){ustEkran
 const bas=(baslik,alt,ek="")=>`<div class="ic"><div class="bar">${D.ekran==="ana"?"<b>Arıza teşhis</b>":`<button data-is="geri">‹ Geri</button>`}${D.ekran==="mantik"?"":`<button data-is="mantik">Nasıl çalışır?</button>`}</div>${alt?`<p class="alt">${E(alt)}</p>`:""}<h1 tabindex="-1">${E(baslik)}</h1>${ek}</div>`;
 const EKRAN={
  ana(){const son=D.sonTur&&turBul(D.sonTur);
-  return[bas("Hangi araçta arıza var?"),`<div class="ic">${son?`<button class="sec son" data-tur="${son.id}">${E(son.ad)} ile devam et<small>Son seçtiğin tür</small></button>`:""}${TURLER.map((g,i)=>`<button class="sec buyuk" data-grup="${i}">${E(g.ad)}<small>${E(g.alt.length>1?g.alt.map(a=>a.ad).join(", "):g.alt[0].tur.map(t=>t[1]).join(", "))}</small></button>`).join("")}<button class="sec" data-tur="yok">Aracım listede yok<small>Tür seçmeden belirtiye geç</small></button><button class="sec" data-is="kod">Arıza kodu ara<small>Ekrandaki SPN ve FMI numarasıyla</small></button><button class="sec" data-is="defter">Arıza defteri<small>Çözdüğün arızalar</small></button><p class="soluk" style="margin-top:20px">Sürüm ${E(SURUM)}. ${BELIRTI.length} belirti var.</p></div>`]},
+  return[bas("Hangi araçta arıza var?"),`<div class="ic">${son?`<button class="sec son" data-tur="${son.id}">${E(son.ad)} ile devam et<small>Son seçtiğin tür</small></button>`:""}${TURLER.map((g,i)=>`<button class="sec buyuk" data-grup="${i}">${E(g.ad)}<small>${E(g.alt.length>1?g.alt.map(a=>a.ad).join(", "):g.alt[0].tur.map(t=>t[1]).join(", "))}</small></button>`).join("")}<button class="sec" data-tur="yok">Aracım listede yok<small>Tür seçmeden belirtiye geç</small></button><button class="sec" data-is="kod">Arıza kodu ara<small>Ekrandaki SPN ve FMI numarasıyla</small></button><button class="sec" data-is="dersler">Ölçüm dersleri<small>Gerilim düşümü, şase, röle, CAN</small></button><button class="sec" data-is="defter">Arıza defteri<small>Çözdüğün arızalar</small></button><p class="soluk" style="margin-top:20px">Sürüm ${E(SURUM)}. ${BELIRTI.length} belirti var.</p></div>`]},
  tur(){const g=TURLER[D.grup??0];
   return[bas("Türü seç",g.ad),`<div class="ic">${g.alt.map(a=>`<h2>${E(a.ad)}</h2>${a.tur.map(t=>`<button class="sec" data-tur="${t[0]}">${E(t[1])}</button>`).join("")}`).join("")}<button class="sec" data-tur="yok" style="margin-top:14px">Listede yok</button></div>`]},
  belirti(){const t=turBul(D.tur);
@@ -37,7 +37,7 @@ const EKRAN={
   else if(tek) h+=`<div class="sonuc"><p>Geriye tek sebep kaldı</p><h2>${E(seb(r.acik[0].id).a)}</h2>${dl(r.acik[0])}<dl><dt>Onardıktan sonra</dt><dd>Aynı belirtiyi yeniden dene. Sürüyorsa ikinci bir arıza vardır, yanıtları temizleyip baştan başla.</dd></dl></div>`;
   else h+=`<h2>${r.acik.length} olası sebep</h2>${sonY?`<p class="soluk">${E(SORU[sonY.q].o[sonY.o][2])}</p>`:`<p class="soluk">Kontrol sırasına göre. Ayrıntı için sebebe dokun.</p>`}${r.acik.map((c,i)=>`<details class="sb d${c.derece}" data-c="${c.id}"><summary><span class="no">${i+1}</span><span class="ad">${E(seb(c.id).a)}</span><span class="et">${et[c.derece]}</span></summary>${dl(c)}</details>`).join("")}${r.soru?"":`<p class="not" style="margin-top:14px;background:var(--yuz)">Bu belirti için sorular bitti. Kalan sebepleri yukarıdaki sırayla kontrol et.</p>`}`;
   if(r.soru){const q=SORU[r.soru];
-   h+=`</div><section class="soru" aria-label="Listeyi daraltan soru"><p class="tur">${q.olc?"Ölçüm":"Listeyi daralt"}</p><h3>${E(doldur(q.s,b.par))}</h3>${q.n?`<p class="olc">${E(par(q.n))}</p>`:""}<div class="cev">${q.o.map((o,i)=>`<button data-o="${i}">${E(par(o[0]))}</button>`).join("")}<button class="at" data-o="">Atla</button></div><details><summary>Bunu neden soruyor?</summary><p>${E(q.w)}</p></details></section><div class="ic">`}
+   h+=`</div><section class="soru" aria-label="Listeyi daraltan soru"><p class="tur">${q.olc?"Ölçüm":"Listeyi daralt"}</p><h3>${E(doldur(q.s,b.par))}</h3>${q.n?`<p class="olc">${E(par(q.n))}</p>`:""}<div class="cev">${q.o.map((o,i)=>`<button data-o="${i}">${E(par(o[0]))}</button>`).join("")}<button class="at" data-o="">Atla</button></div>${dersBag(r.soru)}<details><summary>Bunu neden soruyor?</summary><p>${E(q.w)}</p></details></section><div class="ic">`}
   if(SEMA[b.z]&&!SEMA_YOK.includes(b.id)){const renk={};z.forEach((x,i)=>renk[x]={s2:"r2",s1:"r1",t:"r0"}[hal[i][0]]||"");h+=`<details class="sb semad" data-c="sema"><summary><span class="ad">Devre şeması ve ölçüm noktaları</span><span class="et">Aç</span></summary><p class="soluk">Kırmızı: şüpheli. Soluk: temize çıktı.</p>${semaCiz(b.z,renk)}</details>`}
   if(r.elenen.length) h+=`<h2>Temize çıkanlar</h2>${r.elenen.map(c=>`<details class="sb el"><summary><span class="ad">${E(seb(c.id).a)}</span><span class="et">Neden?</span></summary><dl><dd>${E(SORU[D.y[c.elendi].q].o[D.y[c.elendi].o][2])}</dd></dl></details>`).join("")}`;
   if(D.y.length) h+=`<h2>Yanıtların</h2><ul class="yan">${D.y.map((y,i)=>`<li><b>${E(doldur(SORU[y.q].s,b.par))}</b>${y.o==null?"Atlandı":E(par(SORU[y.q].o[y.o][0]))}<br><button class="duz" data-sil="${i}">Bu yanıtı sil</button></li>`).join("")}</ul><button class="duz" data-is="temizle">Bütün yanıtları temizle</button>`;
@@ -72,12 +72,13 @@ function ciz(yeni){const acik=[...document.querySelectorAll(".sb[open][data-c]")
  if(yeni){scrollTo(0,0);$("h1").focus({preventScroll:true})}else for(const c of acik)$(`.sb[data-c="${c}"]`)?.setAttribute("open","");
  kaydet()}
 /*EKLER*/
-const IS={geri,kod:()=>git({kOnce:D.ekran,ekran:"kod"}),defter:()=>git({dOnce:D.ekran,ekran:"defter"}),semalar:()=>git({ekran:"semalar"}),kayit:()=>git({ekran:"kayit"}),paylas,mantik:()=>git({onceki:D.ekran,ekran:"mantik"}),hepsi:()=>{D.hepsi=true;listele();kaydet()},temizle:()=>{D.y=[];ciz(true)}};
+const IS={geri,dersler:()=>git({ekran:"dersler"}),kod:()=>git({kOnce:D.ekran,ekran:"kod"}),defter:()=>git({dOnce:D.ekran,ekran:"defter"}),semalar:()=>git({ekran:"semalar"}),kayit:()=>git({ekran:"kayit"}),paylas,mantik:()=>git({onceki:D.ekran,ekran:"mantik"}),hepsi:()=>{D.hepsi=true;listele();kaydet()},temizle:()=>{D.y=[];ciz(true)}};
 document.addEventListener("click",ev=>{const n=ev.target.closest("button");if(!n)return;const d=n.dataset;
  if(d.is)IS[d.is]?.();
  else if(d.grup)git({ekran:"tur",grup:+d.grup});
  else if(d.tur){const t=turBul(d.tur);git({ekran:"belirti",tur:d.tur,sonTur:t.g?d.tur:D.sonTur,grup:t.g?TURLER.indexOf(t.g):D.grup,ara:"",hepsi:false})}
  else if(d.b)git({ekran:"teshis",b:d.b,y:[],geldi:D.ekran});
+ else if(d.ders)git({dersOnce:D.ekran,ekran:"ders",ders:d.ders});
  else if(d.ksil){if(!n.dataset.emin){n.dataset.emin=1;n.textContent="Silmek için bir daha dokun";return}const l=defterOku();l.splice(+d.ksil,1);defterYaz(l);ciz()}
  else if(d.sil){D.y.splice(+d.sil,1);ciz()}
  else if("o" in d){const b=belirtiBul(D.b),q=hesapla(b,D.y).soru,o=d.o===""?null:+d.o,g=o!=null&&SORU[q].o[o][1].git;

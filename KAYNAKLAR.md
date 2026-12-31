@@ -24,12 +24,17 @@ Kontrol tarihi: 31.12.2026. Üreticinin kendi değeri her zaman bunlardan önce 
 | AdBlue donma -11 °C | Cummins (saklama alt sınırı -11 °C) | Uyuyor |
 | Akülü makine gövde yalıtımı 50.000 Ω | Hyster kitabı | Uyuyor |
 | 60 V DC, nemli ortamda 30 V | SELV/PELV sınırları özeti | Nemli ortam uyarısı eklendi |
+| Gerilim düşümü: bağlantı 0 V, kablo 0,2 V, anahtar 0,3 V, şase 0,1 V | Fluke | Derslere eklendi |
+| Akü kutbu ile başlığı arasında kayıp olmamalı, marşa en çok 15 saniye | AA1Car | Uyuyor |
+| 12 V röle bobini 50-120 Ω | O'Reilly Auto Parts | Derse eklendi |
+| Diyotlu rölede yön önemli | Hella röle kataloğu | Derse eklendi |
 | PTO: park freni, boş vites, takoz | Muncie PTO kitabı | Soğukta dönme uyarısı eklendi |
 | Soğutucu ünite kendiliğinden çalışır | Thermo King kitabı | Uyuyor |
 
 ## Kaynakla doğrulanamayanlar
 
-- Akü kutbu ile başlığı arasındaki 0,2 V sınırı ve lamba şasesindeki 0,5 V sınırı: genel atölye değerleri. Yakın bir üretici değeri var (Delco Remy, marş yardımcı rölesi kontağı 0,2 V).
+- Lamba şasesinde kesin arıza saydığımız 0,5 V: Fluke'un genel sınırı şase için 0,1 V'tur. Derste ara bölge (0,1-0,5 V) ayrıca anlatılır.
+- 24 V röle bobininin direnci: kaynak bulunamadı, sayı verilmedi.
 - Sebeplerin puanları ve sırası: tahmindir, gerçek arıza kayıtlarıyla düzeltilecek.
 - Retarderin yağ ısınınca ve gaza basılınca devreden çıkması. Yalnız ABS sırasında çıkması Prevost kitabıyla doğrulandı.
 - Havalı süspansiyon, yük sınırlayıcı, diferansiyel kilidi ve üst yapı adımları için üretici kitabı okunamadı.
