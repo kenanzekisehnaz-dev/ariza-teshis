@@ -119,7 +119,7 @@ h3.ara{font-size:15px;color:var(--soft);margin:16px 0 2px}
 
 </style></head><body><header></header><main></main><div class="haber" hidden><span>Yeni sürüm hazır.</span><button type="button">Güncelle</button></div>
 <script>
-const SURUM="3.0 (31.12.2026)";self.PWA=true;
+const SURUM="3.0.1 (31.12.2026)";self.PWA=true;
 // 55 araç türü. p: hangi belirtilerin öne çıkacağı ("yol" = trafik lambaları var, "saha" = yalnız çalışma/tepe lambası, "dorse").
 // marsYok: bu türde marş ve şarj devresi yok ya da bu sürümün dışında. not: teşhisten önce bilinmesi gereken.
 const N_AKULU = "Akülü modelde marş motoru ve alternatör yoktur, akü grubu yüksek akım verir. Marş ve şarj belirtileri yalnız dizel, benzinli veya LPG'li model içindir. Çekiş aküsü ve sürücü için “Akülü makine” başlığını kullan, güç dağıtımı adımlarını onlara uygulama. Akülü modelde gövde çoğunlukla şase değildir, ölçü aletinin eksi ucunu kumanda aküsünün eksisine tut.";
@@ -1515,6 +1515,7 @@ KOK_SORU.push(["gsupur","mars-yavas"],["ghava","el-freni-ikaz"],["gsu","su-seviy
 SEBEP.havadusuk.yalniz=["ghava","sgercek","elbas"];
 // Ne zaman oluyor? Koşul, devredeki yere (halka) veya tek tek sebeplere çarpan verir. Tahmindir, hiçbir sebebi elemez.
 const KOSUL={
+ surekli:["Sürekli, her zaman",{Soket:.6,"Veri hattı":.8},{kutup:.5,kutubes:.5,kutuoksit:.5,titresim:.3,ktemas:.3,eskikod:.3,cansok:.6,kalin:.4}], // tek başına seçilir, gelip giden sebepleri geriletir
  ara:["Ara sıra gelip gidiyor",{Soket:2.5,Kablo:2,Şase:2},{kutup:2.5,kutubes:2.5,kutuoksit:2,sigorta:.2,ampul:.3,psigorta:.2,kontakt:1.5,anasig:.3,cansok:1.5}],
  sarsinti:["Bozuk yolda veya sarsıntıda",{Soket:3,Kablo:2.5,Şase:2.5,"Veri hattı":2},{kutup:3,kutubes:3,salter:2,titresim:3,kutuoksit:2,tsensor:1.5}],
  islak:["Yağmurda veya yıkama sonrası",{Soket:3,Kablo:1.5},{kutuoksit:4,ddagitim:4,dkisa:2,ekablo:1.5}],
@@ -1676,7 +1677,7 @@ const EKRAN={
   return[bas("Türü seç",g.ad),`<div class="ic">${g.alt.map(a=>`<h2>${E(a.ad)}</h2>${a.tur.map(t=>`<button class="sec" data-tur="${t[0]}">${E(t[1])}</button>`).join("")}`).join("")}<button class="sec" data-tur="yok" style="margin-top:14px">Listede yok</button></div>`]},
  belirti(){const t=turBul(D.tur);
   return[bas("Ne fark ettin?",t.ad),`<div class="ic">${t.ek.not?`<p class="not"><b>Önce oku.</b> ${E(t.ek.not)}</p>`:""}<p class="soluk ust">Gördüğün, duyduğun her şeyi seç. Ne kadar çok belirti seçersen ortak sebep o kadar çabuk bulunur.</p><input type="search" id="ara" placeholder="Örnek: farlar soluk, stop ediyor" aria-label="Belirti ara" autocomplete="off" value="${E(D.ara||"")}"><div id="liste"></div></div><div class="alt-bar" id="secili"></div>`]},
- zaman(){return[bas("Ne zaman oluyor?",secAd()),`<div class="ic"><p class="soluk ust">Bildiklerini seç. Bilmiyorsan boş bırak.</p><div class="cip">${Object.entries(KOSUL).map(([k,[ad]])=>`<button data-kos="${k}" aria-pressed="${D.kos.includes(k)}">${E(ad)}</button>`).join("")}</div></div><div class="alt-bar"><button class="ana" data-is="teshis">${D.kos.length?"Sebepleri göster":"Bilmiyorum, sebepleri göster"}</button></div>`]},
+ zaman(){return[bas("Ne zaman oluyor?",secAd()),`<div class="ic"><p class="soluk ust">Belli bir şarta bağlı değilse “Sürekli” seç. Bilmiyorsan boş bırak.</p><div class="cip">${Object.entries(KOSUL).map(([k,[ad]])=>`<button data-kos="${k}" aria-pressed="${D.kos.includes(k)}">${E(ad)}</button>`).join("")}</div></div><div class="alt-bar"><button class="ana" data-is="teshis">${D.kos.length?"Sebepleri göster":"Bilmiyorum, sebepleri göster"}</button></div>`]},
  teshis(){const r=siradaki(D.sec,D.y,D.kos,gorunur),t=turBul(D.tur),ad=id=>GOZLEM[id].ad,cok=r.obs.length>1,ust=r.acik[0],bit=r.bit,yanMetin=y=>SORU[y.q].o[y.o][2],yb=y=>B_ID[y.b].par;
   // başlıktaki şüphe dağılımı: tek sistemse devre zinciri, birden çoksa sistemler
   const sis={};for(const h of r.acik)sis[sistemAd(h)]=(sis[sistemAd(h)]||0)+h.p;const sl=Object.entries(sis).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.02).slice(0,3);
@@ -1829,7 +1830,7 @@ document.addEventListener("click",ev=>{const n=ev.target.closest("button");if(!n
  else if(d.tur){const t=turBul(d.tur);git({ekran:"belirti",tur:d.tur,sonTur:t.g?d.tur:D.sonTur,grup:t.g?TURLER.indexOf(t.g):D.grup,ara:"",hepsi:false,sec:[],kos:[],y:[],acik:null,devam:false})}
  else if(d.b)git({ekran:"teshis",sec:[d.b],kos:[],y:[],devam:false,geldi:D.ekran});
  else if(d.goz){const v=D.sec.includes(d.goz);D.sec=v?D.sec.filter(x=>x!==d.goz):[...D.sec,d.goz];D.devam=false;const x=scrollY;listele();scrollTo(0,x);(document.querySelector(`#liste [data-goz="${d.goz}"]`)||$("#ara")).focus({preventScroll:true});kaydet()}
- else if(d.kos){D.kos=D.kos.includes(d.kos)?D.kos.filter(x=>x!==d.kos):[...D.kos,d.kos];ciz();$(`[data-kos="${d.kos}"]`).focus({preventScroll:true})}
+ else if(d.kos){D.kos=D.kos.includes(d.kos)?D.kos.filter(x=>x!==d.kos):d.kos==="surekli"?["surekli"]:[...D.kos.filter(x=>x!=="surekli"),d.kos];ciz();$(`[data-kos="${d.kos}"]`).focus({preventScroll:true})}
  else if(d.cikar){if(D.sec.length<2)return git({ekran:"belirti",ara:""});D.sec=D.sec.filter(x=>x!==d.cikar);D.devam=false;ciz()}
  else if(d.ders)git({dersOnce:D.ekran,ekran:"ders",ders:d.ders});
  else if(d.ksil){if(!n.dataset.emin){n.dataset.emin=1;n.textContent="Silmek için bir daha dokun";return}const l=defterOku();l.splice(+d.ksil,1);defterYaz(l);ciz()}

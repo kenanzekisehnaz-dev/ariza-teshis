@@ -32,7 +32,7 @@ const EKRAN={
   return[bas("Türü seç",g.ad),`<div class="ic">${g.alt.map(a=>`<h2>${E(a.ad)}</h2>${a.tur.map(t=>`<button class="sec" data-tur="${t[0]}">${E(t[1])}</button>`).join("")}`).join("")}<button class="sec" data-tur="yok" style="margin-top:14px">Listede yok</button></div>`]},
  belirti(){const t=turBul(D.tur);
   return[bas("Ne fark ettin?",t.ad),`<div class="ic">${t.ek.not?`<p class="not"><b>Önce oku.</b> ${E(t.ek.not)}</p>`:""}<p class="soluk ust">Gördüğün, duyduğun her şeyi seç. Ne kadar çok belirti seçersen ortak sebep o kadar çabuk bulunur.</p><input type="search" id="ara" placeholder="Örnek: farlar soluk, stop ediyor" aria-label="Belirti ara" autocomplete="off" value="${E(D.ara||"")}"><div id="liste"></div></div><div class="alt-bar" id="secili"></div>`]},
- zaman(){return[bas("Ne zaman oluyor?",secAd()),`<div class="ic"><p class="soluk ust">Bildiklerini seç. Bilmiyorsan boş bırak.</p><div class="cip">${Object.entries(KOSUL).map(([k,[ad]])=>`<button data-kos="${k}" aria-pressed="${D.kos.includes(k)}">${E(ad)}</button>`).join("")}</div></div><div class="alt-bar"><button class="ana" data-is="teshis">${D.kos.length?"Sebepleri göster":"Bilmiyorum, sebepleri göster"}</button></div>`]},
+ zaman(){return[bas("Ne zaman oluyor?",secAd()),`<div class="ic"><p class="soluk ust">Belli bir şarta bağlı değilse “Sürekli” seç. Bilmiyorsan boş bırak.</p><div class="cip">${Object.entries(KOSUL).map(([k,[ad]])=>`<button data-kos="${k}" aria-pressed="${D.kos.includes(k)}">${E(ad)}</button>`).join("")}</div></div><div class="alt-bar"><button class="ana" data-is="teshis">${D.kos.length?"Sebepleri göster":"Bilmiyorum, sebepleri göster"}</button></div>`]},
  teshis(){const r=siradaki(D.sec,D.y,D.kos,gorunur),t=turBul(D.tur),ad=id=>GOZLEM[id].ad,cok=r.obs.length>1,ust=r.acik[0],bit=r.bit,yanMetin=y=>SORU[y.q].o[y.o][2],yb=y=>B_ID[y.b].par;
   // başlıktaki şüphe dağılımı: tek sistemse devre zinciri, birden çoksa sistemler
   const sis={};for(const h of r.acik)sis[sistemAd(h)]=(sis[sistemAd(h)]||0)+h.p;const sl=Object.entries(sis).sort((a,b)=>b[1]-a[1]).filter(x=>x[1]>.02).slice(0,3);
@@ -104,7 +104,7 @@ document.addEventListener("click",ev=>{const n=ev.target.closest("button");if(!n
  else if(d.tur){const t=turBul(d.tur);git({ekran:"belirti",tur:d.tur,sonTur:t.g?d.tur:D.sonTur,grup:t.g?TURLER.indexOf(t.g):D.grup,ara:"",hepsi:false,sec:[],kos:[],y:[],acik:null,devam:false})}
  else if(d.b)git({ekran:"teshis",sec:[d.b],kos:[],y:[],devam:false,geldi:D.ekran});
  else if(d.goz){const v=D.sec.includes(d.goz);D.sec=v?D.sec.filter(x=>x!==d.goz):[...D.sec,d.goz];D.devam=false;const x=scrollY;listele();scrollTo(0,x);(document.querySelector(`#liste [data-goz="${d.goz}"]`)||$("#ara")).focus({preventScroll:true});kaydet()}
- else if(d.kos){D.kos=D.kos.includes(d.kos)?D.kos.filter(x=>x!==d.kos):[...D.kos,d.kos];ciz();$(`[data-kos="${d.kos}"]`).focus({preventScroll:true})}
+ else if(d.kos){D.kos=D.kos.includes(d.kos)?D.kos.filter(x=>x!==d.kos):d.kos==="surekli"?["surekli"]:[...D.kos.filter(x=>x!=="surekli"),d.kos];ciz();$(`[data-kos="${d.kos}"]`).focus({preventScroll:true})}
  else if(d.cikar){if(D.sec.length<2)return git({ekran:"belirti",ara:""});D.sec=D.sec.filter(x=>x!==d.cikar);D.devam=false;ciz()}
  else if(d.ders)git({dersOnce:D.ekran,ekran:"ders",ders:d.ders});
  else if(d.ksil){if(!n.dataset.emin){n.dataset.emin=1;n.textContent="Silmek için bir daha dokun";return}const l=defterOku();l.splice(+d.ksil,1);defterYaz(l);ciz()}

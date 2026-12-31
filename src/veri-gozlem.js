@@ -87,6 +87,7 @@ KOK_SORU.push(["gsupur","mars-yavas"],["ghava","el-freni-ikaz"],["gsu","su-seviy
 SEBEP.havadusuk.yalniz=["ghava","sgercek","elbas"];
 // Ne zaman oluyor? Koşul, devredeki yere (halka) veya tek tek sebeplere çarpan verir. Tahmindir, hiçbir sebebi elemez.
 const KOSUL={
+ surekli:["Sürekli, her zaman",{Soket:.6,"Veri hattı":.8},{kutup:.5,kutubes:.5,kutuoksit:.5,titresim:.3,ktemas:.3,eskikod:.3,cansok:.6,kalin:.4}], // tek başına seçilir, gelip giden sebepleri geriletir
  ara:["Ara sıra gelip gidiyor",{Soket:2.5,Kablo:2,Şase:2},{kutup:2.5,kutubes:2.5,kutuoksit:2,sigorta:.2,ampul:.3,psigorta:.2,kontakt:1.5,anasig:.3,cansok:1.5}],
  sarsinti:["Bozuk yolda veya sarsıntıda",{Soket:3,Kablo:2.5,Şase:2.5,"Veri hattı":2},{kutup:3,kutubes:3,salter:2,titresim:3,kutuoksit:2,tsensor:1.5}],
  islak:["Yağmurda veya yıkama sonrası",{Soket:3,Kablo:1.5},{kutuoksit:4,ddagitim:4,dkisa:2,ekablo:1.5}],
