@@ -22,7 +22,7 @@ fs.writeFileSync("docs/sw.js",sw.replace(/ariza-\w{12}/,"ariza-yeni"));fs.writeF
 await p.reload();await p.locator(".haber button").click({timeout:8000});await p.waitForTimeout(1200);await T("Nasıl çalışır");console.log("güncelleme sonrası:",(await p.locator("main").innerText()).match(/Sürüm.*/)[0]);
 fs.writeFileSync("docs/sw.js",sw);fs.writeFileSync("docs/index.html",ix);
 // tek dosya: dorse, kule vinç, git geçişi, 360px, koyu tema
-const c2=await b.newContext({viewport:{width:360,height:640},colorScheme:"dark"}),q=await c2.newPage();q.on("pageerror",e=>h.push(e.message));
+const c2=await b.newContext({viewport:{width:360,height:640},colorScheme:"dark"}),q=await c2.newPage();q.setDefaultTimeout(6000);q.on("pageerror",e=>h.push(e.message));
 await q.goto(new URL("dist/tek/ariza-teshis.html",import.meta.url).href);const U=t=>q.getByRole("button",{name:t}).first().click();
 await U("Dorse");await U("Lowbed");console.log("dorse belirtileri:",await q.locator("#liste .sec").allInnerTexts());await U("Dorsede hiçbir");await q.screenshot({path:"/tmp/5.png"});
 console.log("taşma360",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
@@ -32,4 +32,8 @@ await q.goBack();await q.fill("#ara","sol kısa");await U("Sol kısa far");await
 await U("Geri");await q.fill("#ara","");await q.screenshot({path:"/tmp/7.png"});await q.locator("summary",{hasText:"Gösterge ve sensörler"}).click();await U("Yağ basıncı ikazı yanıyor");await q.screenshot({path:"/tmp/8.png"});await U("Seviye veya basınç düşük");await q.screenshot({path:"/tmp/9.png"});
 console.log("boşluk kalan:",(await q.locator("body").innerText()).match(/\{\w+\}|undefined/g),"taşma",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth));
 await q.goBack();await q.fill("#ara","acil");await U("Acil stopa basınca");await q.screenshot({path:"/tmp/10.png"});
+// 3. paket: soğutucu, akülü, yük, takograf ekranları
+const ac=async(g,tur,bel,yan,n)=>{await q.evaluate(()=>localStorage.clear());await q.goto("about:blank");await q.goto(new URL("dist/tek/ariza-teshis.html",import.meta.url).href);await U(g);await U(tur);await q.fill("#ara",bel);await q.locator("#liste .sec").first().click();for(const y of yan)await U(y);await q.screenshot({path:`/tmp/${n}.png`});
+ console.log(n,await q.locator("h1").innerText(),"| sebep",await q.locator("main .sb").count(),"| taşma",await q.evaluate(()=>document.documentElement.scrollWidth-innerWidth),"| boşluk",(await q.locator("body").innerText()).match(/\{\w+\}|undefined/g))};
+await ac("Dorse","Frigorifik","elektrikle",[],"11");await ac("İş makinesi","Forklift","akülü makine hiç",["Hiçbir şey yok"],"12");await ac("İş makinesi","Kule vinç","yük gösterge",[],"13");await ac("Kamyon ve çekici","Çekici","takograf açılmıyor",[],"14");await ac("Kamyon ve çekici","Çöp","PTO devreye",["Evet, girmiyor"],"15");
 console.log("hatalar",h);await b.close();srv.close();srv.closeAllConnections();
