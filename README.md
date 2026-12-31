@@ -1,11 +1,12 @@
 # Arıza teşhis
 
-İş makinesi, kamyon ve dorse için belirtiden yola çıkan elektrik arıza teşhis uygulaması. Aydınlatma, marş, şarj, güç dağıtımı, gösterge ve sensörler, silecek, korna ve emniyet devrelerini kapsar. Telefona kurulur ve internetsiz çalışır.
+İş makinesi, kamyon ve dorse için belirtiden yola çıkan elektrik arıza teşhis uygulaması. Aydınlatma, marş, şarj, güç dağıtımı, gösterge ve sensörler, silecek, korna, emniyet devreleri, ön ısıtma, klima, hidrolik kumanda, CAN hattı ve motor sensörlerini kapsar. Telefona kurulur ve internetsiz çalışır.
 
 ## Yapı
 
 - `src/veri-*.js`: araç türleri, sebepler, sorular ve belirtiler. İçerik ekleyip çıkarmak için yalnız bunlar değişir.
 - `src/veri-paket1.js`: güç dağıtımı, gösterge, silecek, korna ve emniyet içeriği.
+- `src/veri-paket2.js`: ön ısıtma, klima, hidrolik kumanda, CAN ve motor sensörleri.
 - `src/motor.js`: yanıtlara göre sebepleri puanlayan ve eleyen teşhis motoru.
 - `src/arayuz.js`, `src/stil.css`: ekranlar.
 - `docs/`: GitHub Pages'in yayınladığı, üretilmiş sürüm. Elle değiştirilmez.
