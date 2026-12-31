@@ -1,0 +1,74 @@
+:root{color-scheme:light dark;--sari:#ffc60a;--siyah:#17150f;--bg:light-dark(#fff,#16150f);--ink:light-dark(#17150f,#f4f1e6);--soft:light-dark(#5c584b,#b9b4a3);--cizgi:light-dark(#dcd8ca,#3a372c);--yuz:light-dark(#f6f3e8,#24221a);--kir:light-dark(#c8200f,#ff7a66);--kirz:light-dark(#fde3dd,#46190f);--mavi:light-dark(#0b57b0,#8fc1ff);--mavz:light-dark(#e1edfb,#12304f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mavi);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}
+.ic{max-width:720px;margin:auto;padding-inline:16px}
+header{background:var(--sari);color:var(--siyah);padding-top:env(safe-area-inset-top,0px)}
+header .bar{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:8px}
+header button{background:none;border:0;min-height:44px;padding:0 4px;font-weight:600}
+header :focus-visible{outline-color:var(--siyah)}
+header h1{font-size:clamp(25px,7vw,34px);line-height:1.08;font-weight:800;letter-spacing:-.02em;padding:4px 0 16px;text-wrap:balance}
+header .alt{font-size:15px;padding-bottom:4px}
+main{padding-block:16px 32px}
+main h2{font-size:19px;margin:22px 0 8px}
+main h2:first-child{margin-top:4px}
+.sec{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--cizgi);min-height:54px;padding:10px 0;font-weight:600}
+.sec small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.sec.buyuk{background:var(--yuz);border:0;border-radius:10px;padding:16px;margin-bottom:10px;font-size:20px}
+.sec.son{background:var(--siyah);color:#fff;border-radius:10px;padding:14px 16px;border:0;margin-bottom:18px}
+.sec.son small{color:#d6d1bf}
+:root[data-theme=dark] .sec.son{background:var(--yuz)}
+.duz{background:none;border:0;padding:0;min-height:44px;color:var(--mavi);font-weight:600;text-align:left}
+input[type=search]{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:0 14px;font-size:17px}
+.not{background:var(--kirz);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.not b{color:var(--kir)}
+.soluk{color:var(--soft);font-size:15px}
+/* devre zinciri */
+.zincir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 0;padding:0 0 16px;list-style:none}
+.zincir li{position:relative;text-align:center;font-size:13px;line-height:1.15}
+.zincir li::before{content:"";position:absolute;top:11px;left:0;right:0;height:4px;background:var(--siyah)}
+.zincir li i{position:relative;display:block;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;border:4px solid var(--siyah);background:#fff}
+.zincir .s2 i{background:#c8200f}.zincir .s1 i{background:linear-gradient(90deg,#c8200f 50%,#fff 50%)}
+.zincir .t i{background:var(--siyah)}
+.zincir .t i::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--sari);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.zincir .y{opacity:.42}.zincir .s2{font-weight:700}
+@media(min-width:560px){.zincir{grid-template-columns:repeat(8,minmax(0,1fr))}.zincir.k7{grid-template-columns:repeat(7,minmax(0,1fr))}.zincir.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.zincir.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* sebepler */
+details.sb{border-bottom:1px solid var(--cizgi)}
+details.sb summary{display:flex;gap:10px;align-items:center;min-height:50px;padding:7px 0;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+.sb .no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--yuz);font-size:15px}
+.sb.d2 .no{background:#c8200f;color:#fff}
+.sb .ad{flex:1}.sb .et{flex:none;font-size:13px;font-weight:400;color:var(--soft)}
+.sb.d2 .et{color:var(--kir);font-weight:600}
+.sb dl{margin:0 0 14px 38px;font-size:15px}
+dt{font-weight:700;margin-top:8px}dd{margin:0}
+.sb.el .ad{text-decoration:line-through;color:var(--soft);font-weight:400}
+.sonuc{background:var(--kirz);border-radius:12px;padding:16px;margin-bottom:8px}
+.sonuc h2{margin:2px 0 6px;font-size:23px;line-height:1.15}
+.sonuc dl{margin:0}
+/* soru paneli */
+.soru{position:sticky;bottom:0;background:var(--bg);border-top:3px solid var(--ink);margin-top:20px;padding:12px max(16px,calc((100vw - 688px)/2)) calc(12px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow-y:auto}
+.soru h3{font-size:18px;line-height:1.25;margin-bottom:8px}
+.soru .tur{font-size:14px;color:var(--soft);margin-bottom:2px}
+.cev{display:flex;flex-wrap:wrap;gap:8px}
+.cev button{flex:1 1 auto;min-height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:8px 12px;font-weight:600;line-height:1.2}
+.cev button.at{border-color:var(--cizgi);font-weight:400;color:var(--soft)}
+.cev button:active{background:var(--sari);color:var(--siyah)}
+.soru details{font-size:15px}.soru details summary{color:var(--mavi);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.soru details p{padding-bottom:8px;white-space:pre-line}
+.olc{background:var(--mavz);border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:15px;white-space:pre-line}
+.yan{list-style:none;padding:0}.yan li{border-bottom:1px solid var(--cizgi);padding:10px 0;font-size:15px}
+.yan li b{display:block}
+.haber{position:fixed;inset:auto 0 0;z-index:9;background:var(--siyah);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between}
+.haber[hidden]{display:none}.haber button{background:var(--sari);color:var(--siyah);border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:700}
+.metin p{margin-bottom:12px;max-width:65ch}
+.gizli{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1:focus{outline:0}
+@media(max-height:720px){.soru{position:static;max-height:none}}

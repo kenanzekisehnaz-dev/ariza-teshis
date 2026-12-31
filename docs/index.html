@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Arıza teşhis</title>
+<meta name="claude:search" content="İş makinesi, kamyon ve dorse için elektrik arıza teşhis uygulaması. Kullanıcı araç türünü ve belirtiyi seçer, olası sebepleri sıralı görür, soruları ve ölçümleri yanıtladıkça liste daralır. Sarı başlıkta devre zinciri şüpheli ve temize çıkan halkaları gösterir. Aydınlatma, marş ve şarj arızaları, troubleshooting guide.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffc60a">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-180.png"><meta name="apple-mobile-web-app-title" content="Arıza teşhis">
+<style>
+:root{color-scheme:light dark;--sari:#ffc60a;--siyah:#17150f;--bg:light-dark(#fff,#16150f);--ink:light-dark(#17150f,#f4f1e6);--soft:light-dark(#5c584b,#b9b4a3);--cizgi:light-dark(#dcd8ca,#3a372c);--yuz:light-dark(#f6f3e8,#24221a);--kir:light-dark(#c8200f,#ff7a66);--kirz:light-dark(#fde3dd,#46190f);--mavi:light-dark(#0b57b0,#8fc1ff);--mavz:light-dark(#e1edfb,#12304f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mavi);outline-offset:2px}
+h1,h2,h3,p,ul{margin:0}
+.ic{max-width:720px;margin:auto;padding-inline:16px}
+header{background:var(--sari);color:var(--siyah);padding-top:env(safe-area-inset-top,0px)}
+header .bar{display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:8px}
+header button{background:none;border:0;min-height:44px;padding:0 4px;font-weight:600}
+header :focus-visible{outline-color:var(--siyah)}
+header h1{font-size:clamp(25px,7vw,34px);line-height:1.08;font-weight:800;letter-spacing:-.02em;padding:4px 0 16px;text-wrap:balance}
+header .alt{font-size:15px;padding-bottom:4px}
+main{padding-block:16px 32px}
+main h2{font-size:19px;margin:22px 0 8px}
+main h2:first-child{margin-top:4px}
+.sec{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--cizgi);min-height:54px;padding:10px 0;font-weight:600}
+.sec small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.sec.buyuk{background:var(--yuz);border:0;border-radius:10px;padding:16px;margin-bottom:10px;font-size:20px}
+.sec.son{background:var(--siyah);color:#fff;border-radius:10px;padding:14px 16px;border:0;margin-bottom:18px}
+.sec.son small{color:#d6d1bf}
+:root[data-theme=dark] .sec.son{background:var(--yuz)}
+.duz{background:none;border:0;padding:0;min-height:44px;color:var(--mavi);font-weight:600;text-align:left}
+input[type=search]{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:0 14px;font-size:17px}
+.not{background:var(--kirz);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:15px}
+.not b{color:var(--kir)}
+.soluk{color:var(--soft);font-size:15px}
+/* devre zinciri */
+.zincir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 0;padding:0 0 16px;list-style:none}
+.zincir li{position:relative;text-align:center;font-size:13px;line-height:1.15}
+.zincir li::before{content:"";position:absolute;top:11px;left:0;right:0;height:4px;background:var(--siyah)}
+.zincir li i{position:relative;display:block;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;border:4px solid var(--siyah);background:#fff}
+.zincir .s2 i{background:#c8200f}.zincir .s1 i{background:linear-gradient(90deg,#c8200f 50%,#fff 50%)}
+.zincir .t i{background:var(--siyah)}
+.zincir .t i::after{content:"";position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid var(--sari);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.zincir .y{opacity:.42}.zincir .s2{font-weight:700}
+@media(min-width:560px){.zincir{grid-template-columns:repeat(8,minmax(0,1fr))}.zincir.k7{grid-template-columns:repeat(7,minmax(0,1fr))}.zincir.k6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.zincir.k6{grid-template-columns:repeat(6,minmax(0,1fr))}
+/* sebepler */
+details.sb{border-bottom:1px solid var(--cizgi)}
+details.sb summary{display:flex;gap:10px;align-items:center;min-height:50px;padding:7px 0;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+.sb .no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--yuz);font-size:15px}
+.sb.d2 .no{background:#c8200f;color:#fff}
+.sb .ad{flex:1}.sb .et{flex:none;font-size:13px;font-weight:400;color:var(--soft)}
+.sb.d2 .et{color:var(--kir);font-weight:600}
+.sb dl{margin:0 0 14px 38px;font-size:15px}
+dt{font-weight:700;margin-top:8px}dd{margin:0}
+.sb.el .ad{text-decoration:line-through;color:var(--soft);font-weight:400}
+.sonuc{background:var(--kirz);border-radius:12px;padding:16px;margin-bottom:8px}
+.sonuc h2{margin:2px 0 6px;font-size:23px;line-height:1.15}
+.sonuc dl{margin:0}
+/* soru paneli */
+.soru{position:sticky;bottom:0;background:var(--bg);border-top:3px solid var(--ink);margin-top:20px;padding:12px max(16px,calc((100vw - 688px)/2)) calc(12px + env(safe-area-inset-bottom,0px));max-height:62vh;overflow-y:auto}
+.soru h3{font-size:18px;line-height:1.25;margin-bottom:8px}
+.soru .tur{font-size:14px;color:var(--soft);margin-bottom:2px}
+.cev{display:flex;flex-wrap:wrap;gap:8px}
+.cev button{flex:1 1 auto;min-height:46px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);padding:8px 12px;font-weight:600;line-height:1.2}
+.cev button.at{border-color:var(--cizgi);font-weight:400;color:var(--soft)}
+.cev button:active{background:var(--sari);color:var(--siyah)}
+.soru details{font-size:15px}.soru details summary{color:var(--mavi);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.soru details p{padding-bottom:8px;white-space:pre-line}
+.olc{background:var(--mavz);border-radius:8px;padding:9px 12px;margin-bottom:10px;font-size:15px;white-space:pre-line}
+.yan{list-style:none;padding:0}.yan li{border-bottom:1px solid var(--cizgi);padding:10px 0;font-size:15px}
+.yan li b{display:block}
+.haber{position:fixed;inset:auto 0 0;z-index:9;background:var(--siyah);color:#fff;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;justify-content:space-between}
+.haber[hidden]{display:none}.haber button{background:var(--sari);color:var(--siyah);border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:700}
+.metin p{margin-bottom:12px;max-width:65ch}
+.gizli{position:absolute;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+h1:focus{outline:0}
+@media(max-height:720px){.soru{position:static;max-height:none}}
+
+</style></head><body><header></header><main></main><div class="haber" hidden><span>Yeni sürüm hazır.</span><button type="button">Güncelle</button></div>
+<script>
+const SURUM="1.0 (31.12.2026)";self.PWA=true;
+// 55 araç türü. p: hangi belirtilerin öne çıkacağı ("yol" = trafik lambaları var, "saha" = yalnız çalışma/tepe lambası, "dorse").
+// marsYok: bu türde marş ve şarj devresi yok ya da bu sürümün dışında. not: teşhisten önce bilinmesi gereken.
+const N_AKULU = "Akülü modelde marş motoru ve alternatör yoktur, akü grubu yüksek akım verir. Marş ve şarj belirtileri yalnız dizel, benzinli veya LPG'li model içindir.";
+const N_ADR = "Dolum, boşaltım alanında veya tankta gaz varken elektrik ölçümü yapma, fiş ve sigorta sökme. Kıvılcım patlamaya yol açabilir. Aracı önce güvenli alana al.";
+const N_UST = "Üst yapının çoğu zaman şasiden ayrı sigorta ve röle kutusu olur. Çalışmayan parça üst yapıdaysa önce o kutuya bak.";
+const N_FRIGO = "Soğutucu ünitenin kendi motoru, aküsü ve şarj sistemi olabilir. Bu sürüm araç devresini kapsar, soğutucu üniteyi kapsamaz.";
+const TURLER = [
+ {id:"is", ad:"İş makinesi", alt:[
+  {ad:"Kazı", tur:[["paletli-ekskavator","Paletli ekskavatör","saha"],["lastikli-ekskavator","Lastikli ekskavatör","yol"],["mini-ekskavator","Mini ekskavatör","saha"],["beko-loder","Beko loder","yol"],["kanal-kazici","Kanal kazıcı","saha"]]},
+  {ad:"Yükleme", tur:[["lastikli-yukleyici","Lastikli yükleyici","yol"],["paletli-yukleyici","Paletli yükleyici","saha"],["mini-yukleyici","Mini yükleyici","saha"]]},
+  {ad:"İtme ve tesviye", tur:[["dozer","Dozer","saha"],["greyder","Greyder","yol"],["skreyper","Skreyper","yol"]]},
+  {ad:"Sıkıştırma", tur:[["toprak-silindiri","Toprak silindiri","yol"],["asfalt-silindiri","Asfalt silindiri","yol"],["lastik-silindir","Lastik tekerlekli silindir","yol"]]},
+  {ad:"Yol", tur:[["finiser","Asfalt finişeri","saha"],["freze","Asfalt kazıma makinesi (freze)","saha"],["stabilizasyon","Stabilizasyon makinesi","saha"]]},
+  {ad:"Kaldırma", tur:[["mobil-vinc","Mobil vinç","yol",{not:N_UST}],["paletli-vinc","Paletli vinç","saha"],
+    ["kule-vinc","Kule vinç","saha",{marsYok:1,not:"Kule vinç genelde 400 V şebekeyle çalışır, marş ve alternatör devresi yoktur. Pano ve motor devresine yalnız yetkili elektrikçi müdahale etmeli. Buradaki adımlar yalnız 12/24 V lamba devreleri içindir. Lamba 230 V ise uygulama kapsamı dışındadır."}],
+    ["forklift","Forklift","yol",{not:N_AKULU}],["telehandler","Telehandler","yol"],["makasli","Makaslı platform","saha",{not:N_AKULU}],["eklemli","Eklemli platform","saha",{not:N_AKULU}]]},
+  {ad:"Delme ve temel", tur:[["fore-kazik","Fore kazık makinesi","saha"],["kaya-delici","Kaya delici","saha"],["sondaj","Sondaj makinesi","saha"]]},
+  {ad:"Maden taşıma", tur:[["kaya-kamyonu","Kaya kamyonu","yol"],["belden-kirma","Belden kırma kamyon","yol"]]}]},
+ {id:"kamyon", ad:"Kamyon ve çekici", alt:[
+  {ad:"Yük", tur:[["acik-kasa","Açık kasa","yol"],["kapali-kasa","Kapalı kasa","yol"],["tenteli","Tenteli","yol"],["frigorifik","Frigorifik","yol",{not:N_FRIGO}]]},
+  {ad:"Çekici", tur:[["cekici","TIR çekicisi","yol"]]},
+  {ad:"İnşaat", tur:[["damperli","Damperli kamyon","yol"],["transmikser","Transmikser","yol",{not:N_UST}],["beton-pompasi","Beton pompası","yol",{not:N_UST}]]},
+  {ad:"Tanker", tur:[["t-akaryakit","Akaryakıt tankeri","yol",{not:N_ADR}],["t-su","Su tankeri","yol"],["t-sut","Süt tankeri","yol"],["t-kimyasal","Kimyasal tankeri","yol",{not:N_ADR}]]},
+  {ad:"Özel amaçlı", tur:[["vincli","Vinçli kamyon","yol",{not:N_UST}],["cop","Çöp kamyonu","yol",{not:N_UST}],["itfaiye","İtfaiye","yol",{not:N_UST}],["vidanjor","Vidanjör","yol",{not:N_UST}],["kurtarici","Kurtarıcı","yol",{not:N_UST}],["oto-tasiyici","Oto taşıyıcı","yol",{not:N_UST}],["kar-kureme","Kar küreme ve tuzlama","yol",{not:N_UST}]]}]},
+ {id:"dorse", ad:"Dorse", alt:[
+  {ad:"Dorse türü", tur:[["d-tenteli","Tenteli dorse","dorse"],["d-frigorifik","Frigorifik dorse","dorse",{not:N_FRIGO}],["d-damperli","Damperli dorse","dorse"],["d-tanker","Tanker dorse","dorse",{not:N_ADR}],["d-lowbed","Lowbed dorse","dorse"],["d-konteyner","Konteyner taşıyıcı dorse","dorse"],["d-silobas","Silobas dorse","dorse"]]}]}
+];
+
+// Sebep kütüphanesi. a: ad, h: devredeki halka, n: neden bu belirtiyi verir, k: nasıl kontrol edilir, o: ne yapılır
+const ZINCIR = {
+ lamba:["Akü","Sigorta","Kumanda","Röle","Kablo","Soket","Lamba","Şase"],
+ dorse:["Çekici","Fiş","Kablo","Soket","Lamba","Şase"],
+ mars:["Akü","Ana kablo","Kumanda","Röle","Solenoid","Marş motoru","Şase","Motor"],
+ sarj:["Kayış","Alternatör","İkaz","Şarj kablosu","Akü","Şase","Tüketici"]
+};
+const SEBEP = {
+ // --- lamba devreleri
+ ampul:{a:"Ampul yanmış",h:"Lamba",n:"Ampulün içindeki tel kopunca akımın yolu kesilir. Lamba devresinin en çok yıpranan parçası teldir.",k:"Ampulü sök, tele bak. Kopuk tel veya kararmış cam arıza işaretidir. Emin olamazsan sağlam bir ampulle dene.",o:"Aynı voltaj ve güçte ampul tak. Halojen ampulün camına çıplak elle dokunma."},
+ ampul2:{a:"Ampullerin ikisi de yanmış",h:"Lamba",n:"Biri önce yanar ve fark edilmez, ikincisi de yanınca arıza ortakmış gibi görünür.",k:"İki ampulü de söküp tellerine bak.",o:"İkisini birden değiştir. Kısa sürede tekrar yanarlarsa şarj voltajını ölç."},
+ modul:{a:"LED veya ksenon modülü arızalı",h:"Lamba",n:"LED ve ksenon lambada ışık kaynağının önünde bir elektronik sürücü vardır. Sürücü bozulursa besleme gelse de lamba yanmaz.",k:"Sokette besleme ve şase varken lamba yanmıyorsa modül şüphelidir. Mümkünse diğer taraftaki eş modülle dene.",o:"Modülü veya lambayı değiştir. Ksenon devresinde yüksek gerilim vardır, sistemi kapatmadan dokunma."},
+ parca:{a:"Çalışmayan parçanın kendisi arızalı",h:"Lamba",n:"Besleme ve şase gelse de parçanın içi kopuksa iş yapmaz.",k:"Parça çalıştırılırken uçlarında akü voltajına yakın değer varsa arıza parçadadır.",o:"Parçayı onar veya değiştir."},
+ sigorta:{a:"Sigorta atmış",h:"Sigorta",n:"Sigorta devrenin bilerek zayıf bırakılmış halkasıdır. Fazla akım geçince kabloyu korumak için kopar.",k:"Kapaktaki şemadan sigortayı bul, sök ve teline bak. Gözle emin olamazsan iki ucunda gerilim ara.",o:"Aynı amperde sigorta tak. Büyük sigorta takma, kablo yanabilir. Yenisi de atarsa kısa devre ara."},
+ kisa:{a:"Kabloda kısa devre",h:"Kablo",n:"Artı kablonun yalıtımı aşınıp şasiye değerse akım aşırı yükselir ve sigorta atar.",k:"Lambayı sök, sigortayı yenile. Yine atıyorsa kısa devre kablodadır. Metale sürten, mafsaldan geçen ve sonradan eklenen yerlere bak.",o:"Zarar gören kabloyu onar, yalıt ve sürtmeyecek şekilde bağla."},
+ soket:{a:"Soket gevşek, oksitli veya erimiş",h:"Soket",n:"Kötü temas direnç oluşturur. Direnç üzerinde gerilim kaybolur, soket ısınır ve lamba soluk yanar ya da hiç yanmaz.",k:"Soketi çek. Yeşil pas, erimiş plastik, geri kaçmış pin ara. Lamba açıkken soketi hafifçe oynat.",o:"Hafif oksiti kontak spreyiyle temizle. Erimiş soketi veya pini değiştir."},
+ sase:{a:"Şase bağlantısı kopuk veya paslı",h:"Şase",n:"Akım artıdan gelip şase üzerinden aküye döner. Dönüş yolu kesilirse besleme olsa da lamba yanmaz.",k:"Lamba açıkken şase ucu ile sağlam metal arasını ölç. 0,5 V'tan belirgin yüksek değer şase hattında kayıp demektir.",o:"Bağlantı noktasını çıplak metale kadar temizle, sık ve pasa karşı koru."},
+ ortaksase:{a:"Ortak şase noktası kopuk veya paslı",h:"Şase",n:"Birden fazla lamba aynı şase noktasını kullanıyorsa o nokta bozulunca hepsi birlikte etkilenir.",k:"Lamba açıkken şase ucu ile akü eksisi arasını ölç. 0,5 V'tan belirgin yüksek değer şase kaybıdır.",o:"Şase noktasını temizle, sık ve pasa karşı koru."},
+ kablo:{a:"Sigorta ile lamba arasında kablo kopuk",h:"Kablo",n:"Titreşim, mafsal ve pas kabloyu içten koparabilir. Dışarıdan sağlam görünebilir.",k:"Akü şalteri kapalıyken sigorta çıkışı ile soket arasında süreklilik ölç.",o:"Kopuk yeri bul, lehimli veya makaronlu ek yap, su almayacak şekilde kapat."},
+ kabloort:{a:"Ortak besleme kablosu kopuk",h:"Kablo",n:"İki lambayı besleyen hat ayrılmadan önceki yerde koparsa ikisi birden söner.",k:"Röle çıkışı ile lamba soketi arasında, sistem kapalıyken süreklilik ölç.",o:"Kopuk yeri bul, onar ve yalıt."},
+ ortak:{a:"Ortak parça: kumanda veya röle",h:"Kumanda",n:"İki tarafı birden besleyen parça bozulursa iki lamba da söner. Bu yüzden tek lamba sorununda olasılığı düşüktür.",k:"Diğer taraftaki eş lambaya bak. O yanıyorsa ortak parça çalışıyordur.",o:"Eş lamba da yanmıyorsa “ikisi de yanmıyor” belirtisinden devam et."},
+ kontrol:{a:"Kontrol ünitesi çıkışı arızalı",h:"Kumanda",n:"Elektronik kumandalı araçta lambayı röle yerine kontrol ünitesi açar. Ünite, arıza görünce o çıkışı kapatabilir.",k:"Göstergede lamba uyarısı var mı bak. Teşhis cihazıyla arıza kodunu oku.",o:"Önce ampul, kablo ve şaseyi akla. Üniteyi en son düşün."},
+ anahtar:{a:"Kumanda kolu veya anahtar arızalı",h:"Kumanda",n:"Anahtarın içindeki kontak aşınırsa açma komutu devreye ulaşmaz.",k:"Kolu yavaşça oynat, lamba bir an yanıyor mu bak. Anahtarın çıkışında gerilim ara.",o:"Kontağı temizlemek kısa süreli çözümdür, kalıcı çözüm anahtarı değiştirmektir."},
+ musur:{a:"Fren lambası müşürü arızalı veya ayarsız",h:"Kumanda",n:"Pedala basıldığını müşür veya pedal sensörü bildirir. Bildirim gelmezse stop yanmaz, takılı kalırsa hiç sönmez.",k:"Pedala basarken müşürün çıkışında gerilim ara. Mekanik müşürde pedalla teması kontrol et.",o:"Müşürü ayarla veya değiştir. Havalı frende önce hava basıncının normal olduğundan emin ol."},
+ gerimus:{a:"Geri vites müşürü arızalı",h:"Kumanda",n:"Şanzımandaki müşür geri vitese takıldığını bildirir. Çamur ve suya açık yerdedir, soketi sık oksitlenir.",k:"Kontak açık, motor durmuş ve araç sabitlenmişken geriye tak. Müşürün çıkışında gerilim ara.",o:"Soketini temizle, düzelmezse müşürü değiştir."},
+ role:{a:"Röle arızalı",h:"Röle",n:"Röle küçük akımla büyük akımı açar. Bobini yanarsa çekmez, kontağı yanarsa tık sesi gelse bile akım geçmez.",k:"Aynı numaralı sağlam bir röleyle yer değiştir.",o:"Aynı numaralı röle tak. Yuvasında erime varsa yuvayı da onar."},
+ roleyap:{a:"Röle kontağı yapışık",h:"Röle",n:"Aşırı akım kontakları kaynatabilir. Komut kesilse de devre açık kalır.",k:"Röleyi sök. Lamba sönüyorsa röle veya onu süren kumanda şüphelidir.",o:"Röleyi değiştir ve neden fazla akım çektiğine bak."},
+ artikisa:{a:"Kablo başka bir artı hatta değiyor",h:"Kablo",n:"Yalıtımı aşınan iki kablo birbirine değerse lamba komut olmadan beslenir.",k:"Röle ve sigorta sökülüyken lamba hâlâ yanıyorsa beslemeyi başka hattan alıyordur.",o:"Değen kabloları ayır, onar ve yalıt."},
+ anabes:{a:"Ana besleme veya ana sigorta kesik",h:"Akü",n:"Birçok devre aynı ana hattan beslenir. O hat kesilirse hepsi birden durur.",k:"Aküdeki ve sigorta kutusu girişindeki ana sigortaların iki ucunda gerilim ara.",o:"Ana sigortayı sebebini bulmadan yenileme. Gevşek somun ve ısınma izi ara."},
+ akuzayif:{a:"Akü boş veya zayıf",h:"Akü",n:"Akü voltajı düşükse bütün lambalar soluk yanar.",k:"Araç dinlenmişken ölç: 12 V sistemde 12,4 V, 24 V sistemde 24,8 V altı düşüktür.",o:"Aküyü şarj et ve yük testi yaptır. Boşalma sürerse şarj bölümünden devam et."},
+ sarjdusuk:{a:"Şarj sistemi yetersiz",h:"Akü",n:"Motor çalışırken araç alternatörden beslenir. Alternatör vermezse voltaj yavaşça düşer.",k:"Motor çalışırken akü uçlarını ölç. Kabaca 13,5-14,8 V (24 V sistemde 27-29,5 V) beklenir.",o:"“Şarj voltajı düşük” belirtisinden devam et."},
+ sarjyuksek:{a:"Şarj voltajı yüksek",h:"Akü",n:"Yüksek voltaj ampul telini aşırı ısıtır ve ömrünü kısaltır.",k:"Motor hızlıyken akü uçlarını ölç. 15 V (24 V sistemde 30 V) üstü yüksektir.",o:"“Şarj voltajı yüksek” belirtisinden devam et."},
+ titresim:{a:"Lamba veya ampul gevşek, titreşim fazla",h:"Lamba",n:"Sıcak ampul teli titreşimle kolay kopar. İş makinesinde sık görülür.",k:"Lamba gövdesini elle oynat, kırık ayak ve sertleşmiş lastik takoz ara.",o:"Bağlantıyı sağlamlaştır, titreşime dayanıklı ampul veya LED kullan."},
+ yanlisampul:{a:"Yanlış ampul veya LED takılmış",h:"Lamba",n:"Flaşör ampul sayısını çektikleri akımdan anlar. Düşük akım çeken LED veya yanlış güçteki ampul, yanık ampul gibi algılanır.",k:"Ampulün üzerindeki volt ve watt değerini eşiyle karşılaştır.",o:"Doğru değerde ampul tak. LED kullanılacaksa araca uygun flaşör gerekir."},
+ flasor:{a:"Flaşör arızalı",h:"Röle",n:"Sinyalin yanıp sönmesini flaşör sağlar. Bozulursa sinyal hiç yanmaz veya sürekli yanık kalır.",k:"Sinyal açıkken tık sesi dinle. Flaşör girişinde (49) gerilim var, çıkışında (49a) yoksa flaşör arızalıdır.",o:"Aynı tip ve voltajda flaşör tak. Bazı araçlarda bu iş kontrol ünitesinin içindedir."},
+ sinkol:{a:"Sinyal kolu kontağı arızalı",h:"Kumanda",n:"Kol, flaşörden gelen akımı sola veya sağa yönlendirir. Tek yönün kontağı bozulabilir.",k:"Dörtlüyü yak. Dörtlüde aynı taraf çalışıyorsa lambalar sağlamdır, kol şüphelidir.",o:"Kolu değiştir."},
+ dortlu:{a:"Dörtlü anahtarı arızalı",h:"Kumanda",n:"Bazı araçlarda sinyal beslemesi dörtlü anahtarının içinden geçer. Anahtar kapalı konumda temas etmezse sinyal çalışmaz.",k:"Dörtlüye birkaç kez basıp bırak, sinyal geliyor mu bak.",o:"Anahtarı değiştir."},
+ sartyok:{a:"Lambanın yanma şartı sağlanmamış",h:"Kumanda",n:"Sis lambası çoğu araçta yalnız park, kısa far veya ön sis açıkken çalışır.",k:"Kontak ve kısa far açıkken tekrar dene.",o:"Arıza değildir, doğru sırayla aç."},
+ dimmer:{a:"Işık ayarı kısılmış veya ayar anahtarı arızalı",h:"Kumanda",n:"Gösterge ışığının parlaklığı ayrı bir ayardan geçer.",k:"Ayarı en yükseğe getir ve birkaç kez çevir.",o:"Ayarla düzelmiyorsa anahtarı değiştir."},
+ kapimus:{a:"Kapı müşürü arızalı",h:"Kumanda",n:"Kabin lambası kapı konumundayken müşürle yanar.",k:"Lambayı sürekli açık konuma al. Yanıyorsa ampul ve besleme sağlamdır.",o:"Müşürü temizle veya değiştir."},
+ // --- dorse
+ cekici:{a:"Çekici tarafı besleme vermiyor",h:"Çekici",n:"Dorse lambaları akımı çekiciden alır. Çekicinin dorse sigortası atmışsa dorse sağlam olsa da yanmaz.",k:"Dorse fişini çek, çekicideki prizde ilgili ucu ölç. Başka bir dorse bağlayarak da ayırabilirsin.",o:"Çekicinin dorse sigortasına ve kontrol ünitesindeki dorse çıkışına bak."},
+ fis:{a:"Dorse fişi veya spiral kablosu arızalı",h:"Fiş",n:"Fiş sık takılıp çıkar, su ve tuz alır. Oksitlenen veya geri kaçan pin tek bir işlevi ya da hepsini kesebilir.",k:"Pinlerde yeşil pas ve gevşeklik ara. Lamba açıkken spiral kabloyu oynat. Mümkünse başka bir spiralle dene.",o:"Pinleri temizle, bozuk fişi veya spirali değiştir."},
+ dsase:{a:"Dorse ortak şase hattı kopuk",h:"Şase",n:"Dorsenin bütün dönüş akımı fişteki şase pininden geçer. O kopunca akım başka lambaların içinden döner, lambalar soluk ya da karışık yanar.",k:"Lambalar açıkken dorse şasisi ile çekici şasisi arasını ölç. 0,5 V'tan belirgin yüksek değer şase kaybıdır.",o:"Fişin şase pinini (15'li fişte 4, 7'li fişte 1) ve şasi bağlantısını onar."},
+ dkablo:{a:"Dorse içindeki kablo veya dağıtım kutusu arızalı",h:"Kablo",n:"Kablo ön kutudan arka lambalara kadar gider. Kutuya su girerse ekler oksitlenir.",k:"Dağıtım kutusunu aç, su ve pas ara. Girişte gerilim olup çıkışta yoksa arıza kutudadır.",o:"Kutuyu kurut, ekleri yenile, contasını değiştir."},
+ dkisa:{a:"Dorse tesisatında kısa devre",h:"Kablo",n:"Dorse kablosu şasiye değerse çekicideki sigorta atar.",k:"Dorse fişi çekiliyken yeni sigorta dayanıyor, takınca atıyorsa kısa devre dorsededir.",o:"Lambaları ve kolları tek tek ayırarak kısa devreli kolu bul."},
+ ddagitim:{a:"Kablolar yanlış bağlanmış veya ıslak kutuda birbirine değiyor",h:"Kablo",n:"Onarımda renkler karışırsa ya da kutuda su varsa bir işlevin akımı diğerine geçer.",k:"Son onarımı sor, dağıtım kutusunu açıp kablo sırasını kontrol et.",o:"Kabloları doğru uçlara bağla, kutuyu kurut."},
+ // --- marş
+ akubos:{a:"Akü boş veya zayıf",h:"Akü",n:"Marş motoru aracın en çok akım çeken parçasıdır. Akü zayıfsa lambalar yansa bile marşa gücü yetmez.",k:"Dinlenmiş aküyü ölç: 12,4 V (24 V sistemde 24,8 V) altı düşüktür. Voltaj iyi olsa bile yük testi gerekir.",o:"Şarj et ve yük testi yaptır. 24 V sistemde iki aküyü ayrı ayrı ölç."},
+ kutup:{a:"Akü kutup başı gevşek veya oksitli",h:"Akü",n:"Küçük bir temas direnci bile marş akımında büyük gerilim kaybı yapar. Lambalar yanar, marş basmaz.",k:"Başlığı elle çevirmeyi dene. Marşa basılırken kutup ile başlık arasını ölç, belirgin gerilim varsa temas kötüdür.",o:"Önce eksiyi sök. Kutbu ve başlığı temizle, sık. Takarken eksiyi en son bağla."},
+ salter:{a:"Akü ana şalteri kapalı veya arızalı",h:"Akü",n:"Şalter bütün aracı aküden ayırır. İçindeki kontak aşınırsa açık konumda bile akım geçirmez.",k:"Konumuna bak. Açıkken iki ucu arasında gerilim ölç, sıfıra yakın olmalı.",o:"Aç, kontağı bozuksa değiştir."},
+ anakablo:{a:"Marş motorunun ana artı kablosu kötü",h:"Ana kablo",n:"İçten paslanan veya gevşeyen kalın kablo marş akımını taşıyamaz.",k:"Marşa basılırken akü artısı ile marş motorunun ana ucu arasını ölç. 0,5 V (24 V sistemde 1 V) üstü fazladır.",o:"Uçları temizle ve sık, kablo içten bozuksa değiştir."},
+ motorsase:{a:"Motorun şase kablosu kötü",h:"Şase",n:"Motor lastik takozlarla şasiden yalıtılmıştır. Akım şase kablosundan döner, o kötüyse marş zayıf kalır.",k:"Marşa basılırken motor bloğu ile akü eksisi arasını ölç. 0,5 V (24 V sistemde 1 V) üstü fazladır.",o:"Şase kablosunun iki ucunu temizle, sık, kopuksa değiştir."},
+ kontak:{a:"Kontak anahtarı veya marş düğmesi arızalı",h:"Kumanda",n:"Marş komutu buradan başlar. Kontağın marş konumu aşınırsa komut hiç çıkmaz.",k:"Marş konumunda anahtarın 50 numaralı çıkışında gerilim ara.",o:"Kontak tablasını veya düğmeyi değiştir."},
+ msigorta:{a:"Marş kumanda sigortası atmış",h:"Kumanda",n:"Marş rölesini ve kumandayı besleyen küçük sigorta atarsa komut ilerlemez.",k:"Kapaktaki şemadan bul, iki ucunda gerilim ara.",o:"Aynı amperde sigorta tak. Yine atarsa kısa devre ara."},
+ emniyet:{a:"Emniyet şartı sağlanmıyor veya sensörü arızalı",h:"Kumanda",n:"Araç, güvenli değilse marşı bilerek engeller: boş vites, debriyaj, park freni, hidrolik kilit kolu, koltuk ve acil stop gibi.",k:"Vitesi boşa al ve oynat, debriyaja tam bas, kilit kolunu kilitle, acil stop düğmelerini kontrol et.",o:"Şart tamamsa ilgili sensörü ve soketini kontrol et. Emniyeti köprüleyip bırakma."},
+ mrole:{a:"Marş rölesi arızalı",h:"Röle",n:"Röle, anahtarın küçük akımıyla solenoidi besler. Çekmezse marştan ses gelmez.",k:"Marşa basılırken rölede tık sesi dinle. Aynı numaralı sağlam röleyle dene.",o:"Aynı numaralı röle tak."},
+ kablo50:{a:"Solenoide giden kumanda kablosu kopuk",h:"Kumanda",n:"Röle ile marş motorunun 50 ucu arasındaki ince kablo ısı ve yağdan zarar görür.",k:"Marşa basılırken röle çıkışında gerilim var, 50 ucunda yoksa kablo kopuktur.",o:"Kabloyu ve ucunu onar."},
+ ecu:{a:"İmmobilizer veya kontrol ünitesi marşı engelliyor",h:"Kumanda",n:"Yeni araçlarda marş iznini kontrol ünitesi verir. Anahtarı tanımazsa veya arıza görürse izin vermez.",k:"Göstergede kilit veya anahtar simgesi var mı bak. Yedek anahtarla dene, arıza kodunu okut.",o:"Koda göre ilerle, üniteyi en son düşün."},
+ solenoid:{a:"Marş solenoidi arızalı",h:"Solenoid",n:"Solenoid iki iş yapar: dişliyi iter ve ana akımı açar. Kontağı yanıksa tık sesi gelir ama motor dönmez.",k:"Marşa basılırken solenoidin aküden gelen ucu ile motora giden ucunu ölç. İlkinde var, ikincisinde yoksa kontak yanıktır.",o:"Solenoidi değiştir."},
+ marsmot:{a:"Marş motoru içten arızalı",h:"Marş motoru",n:"Aşınmış kömür, yanık kolektör veya sargı motoru durdurur ya da aşırı akım çektirir.",k:"Motora gerilim ve şase geldiği halde dönmüyorsa arıza içeridedir. Söküp tezgâhta denenir.",o:"Kömür ve kolektörü yenilet veya marş motorunu değiştir."},
+ sikisik:{a:"Motor mekanik olarak sıkışmış",h:"Motor",n:"Silindirde su veya yakıt, sarmış yatak ya da devrede kalmış pompa krankı kilitler. Marş zorlanır ama çeviremez.",k:"Akü bağlantısı kesikken krankı uygun kolla elle çevirmeyi dene.",o:"Dönmüyorsa marşa basmayı bırak, önce mekanik sebebi bul."},
+ kalin:{a:"Soğuk hava veya yanlış yağ",h:"Motor",n:"Soğukta yağ kalınlaşır, akünün gücü de düşer. İkisi birden marşı yavaşlatır.",k:"Sorun yalnız soğukta mı, yağ derecesi iklime uygun mu bak.",o:"Uygun yağ kullan, varsa motor ısıtıcısını çalıştır."},
+ disli:{a:"Marş dişlisi (bendiks) kavramıyor veya takılı",h:"Marş motoru",n:"Dişlinin içindeki tek yönlü kavrama aşınırsa motor boşa döner. Dişli volanda takılı kalırsa marş ayrılmaz.",k:"Marş motorunu söküp dişliyi elle çevir. Bir yöne dönmeli, diğer yöne kilitlenmeli.",o:"Bendiksi veya marş motorunu değiştir."},
+ volan:{a:"Volan dişlisi aşınmış",h:"Motor",n:"Motor hep benzer konumlarda durduğu için volanın belli dişleri aşınır. O bölge denk gelince dişli kavramaz.",k:"Marş yuvasından bak, krankı elle çevirerek bütün dişleri kontrol et.",o:"Volan çemberini değiştir."},
+ solyap:{a:"Solenoid kontağı yapışık",h:"Solenoid",n:"Zayıf aküyle uzun marş kontakları kaynatabilir. Komut kesilse de akım geçmeye devam eder.",k:"Akü şalteri kapalıyken 50 kablosunu ayır, kısa süre şalteri aç. Marş dönüyorsa solenoid yapışıktır.",o:"Solenoidi değiştir, akü ve kabloları da kontrol et."},
+ stopsel:{a:"Yakıt kesme (stop) solenoidi açmıyor",h:"Motor",n:"Eski tip dizelde bu solenoid beslenmezse yakıt pompaya geçmez, marş döner ama motor almaz.",k:"Kontak açılınca tık sesi dinle ve ucunda gerilim ara. Elektronik enjeksiyonlu motorda bu parça olmayabilir.",o:"Gerilim yoksa beslemesini, varsa solenoidi onar."},
+ acil:{a:"Acil stop veya devrilme sensörü devrede",h:"Kumanda",n:"Basılı kalan acil stop düğmesi yakıtı keser. Bazı makinelerde marş yine de döner.",k:"Kabindeki, şasideki ve üst yapıdaki bütün acil stop düğmelerini çevirip bırak.",o:"Düğme bozuksa değiştir."},
+ krank:{a:"Krank veya eksantrik sensörü sinyal vermiyor",h:"Motor",n:"Elektronik enjeksiyonda ünite, krankın döndüğünü bu sensörden öğrenir. Sinyal yoksa yakıt püskürtmez.",k:"Marş sırasında devir göstergesi kıpırdıyor mu bak. Arıza kodunu okut.",o:"Soketini ve kablosunu kontrol et, sonra sensörü değiştir."},
+ ecubes:{a:"Motor kontrol ünitesi beslenmiyor",h:"Kumanda",n:"Ünitenin sigortası, rölesi veya şasesi kesikse enjeksiyon hiç başlamaz.",k:"Kontak açılınca motor arıza ışığı kısa süre yanmalı. Hiç yanmıyorsa ünitenin sigorta ve rölesine bak.",o:"Sigorta, röle ve şaseyi onar."},
+ onisit:{a:"Ön ısıtma çalışmıyor",h:"Kumanda",n:"Soğukta dizelin tutuşması için emme havası veya silindir ısıtılır.",k:"Kontak açılınca ısıtma lambası yanıyor mu bak. Isıtıcıda gerilim ara.",o:"Sigorta, röle ve ısıtıcıyı sırayla kontrol et."},
+ yakit:{a:"Yakıt gelmiyor (elektrik dışı)",h:"Motor",n:"Boş depo, hava almış hat, tıkalı veya donmuş filtre motoru çalıştırmaz. Belirtisi elektrik arızasına benzer.",k:"Depo, filtre ve el pompasını kontrol et. El pompası sertleşmiyorsa sistem hava alıyordur.",o:"Filtreyi değiştir, havasını al."},
+ // --- şarj
+ kayis:{a:"Alternatör kayışı kopuk veya gevşek",h:"Kayış",n:"Alternatörü motor kayışla çevirir. Kayış kaçırırsa alternatör yeterince dönmez.",k:"Motor durmuşken bak: kopuk, çatlak, parlak yüzey, gevşeklik. Gergi ve kasnağı da kontrol et.",o:"Kayışı değiştir veya gerginliğini ayarla. Yağ kaçağı varsa önce onu gider."},
+ alternator:{a:"Alternatör içten arızalı",h:"Alternatör",n:"Yanık sargı veya bozuk diyot üretimi düşürür. Bozuk diyot durmuş araçta aküyü de boşaltabilir.",k:"Çıkışını (B+) ölç. Akü uçlarında 0,5 V'tan fazla AC gerilim diyot arızası işaretidir.",o:"Alternatörü onart veya değiştir."},
+ regulator:{a:"Regülatör (konjektör) veya kömürler arızalı",h:"Alternatör",n:"Regülatör uyartım akımını ayarlar. Az verirse voltaj düşer, kontrolsüz verirse yükselir. Kömür bitince uyartım kesilir.",k:"Voltajı rölantide ve yüksek devirde ölç. Devirle sürekli yükseliyorsa regülatör ayarlamıyordur.",o:"Regülatörü değiştir. Çoğu alternatörde kömürler onunla birliktedir."},
+ ikazdev:{a:"İkaz devresi (D+) kopuk veya lambası yanmış",h:"İkaz",n:"Birçok alternatör ilk mıknatıslanma akımını şarj lambası üzerinden alır. Bu yol kopuksa üretim başlamayabilir.",k:"Kontak açık, motor durmuşken şarj lambası yanmalı. Yanmıyorsa lamba, sigorta ve D+ kablosuna bak.",o:"Lambayı veya D+ kablosunu onar."},
+ dkisad:{a:"D+ kablosu şaseye değiyor",h:"İkaz",n:"Kablo şaseye değerse alternatör üretse bile şarj lambası yanık kalır.",k:"Voltaj normal ama lamba yanıyorsa alternatörün D+ soketini, motor durmuşken ayır ve kontağı aç. Lamba hâlâ yanıyorsa kablo şaseye değiyordur.",o:"Kabloyu onar ve yalıt."},
+ bplus:{a:"Alternatör ile akü arasındaki kablo kötü",h:"Şarj kablosu",n:"Alternatör üretir ama akım aküye ulaşırken kayıp olur.",k:"Motor çalışırken ve yük açıkken alternatör B+ ucu ile akü artısı arasını ölç. Artı ve şase kaybı toplamı 0,5 V'u (24 V sistemde 1 V) geçmemeli.",o:"Uçları temizle, sık, kabloyu değiştir."},
+ sarjsig:{a:"Şarj hattındaki ana sigorta atmış",h:"Şarj kablosu",n:"B+ hattındaki sigorta kopunca alternatör aküye bağlı değildir.",k:"Sigortanın iki ucunu ölç. Alternatör tarafı yüksek, akü tarafı düşükse sigorta kopuktur.",o:"Sebebini bul (ters takviye, kısa devre), sonra aynı değerde tak."},
+ sarjsase:{a:"Alternatör veya motor şasesi kötü",h:"Şase",n:"Şarj akımı da şase üzerinden döner. Kötü şase voltajı düşürür ve ölçümü yanıltır.",k:"Motor çalışırken alternatör gövdesi ile akü eksisi arasını ölç. 0,5 V'a yaklaşan değer yüksektir.",o:"Şase kablosunu temizle ve sık."},
+ akubozuk:{a:"Akü ömrünü doldurmuş",h:"Akü",n:"Plakalar bozulunca akü dolu görünür ama enerjiyi tutamaz. Kısa devre olan göz şarj akımını da yutar.",k:"Tam şarj et, bir gece beklet, voltajını ölç ve yük testi yaptır.",o:"Aküyü değiştir. 24 V sistemde iki aküyü birlikte, aynı tip ve yaşta değiştir."},
+ dengesiz:{a:"24 V sistemde aküler dengesiz",h:"Akü",n:"Seri iki akü aynı akımı alır. Biri zayıfsa voltaj eşit bölünmez, biri aşırı dolar, diğeri hiç dolmaz.",k:"İki aküyü ayrı ayrı ölç. Aralarında 0,3 V'tan fazla fark varsa dengesizdir.",o:"Aküleri ayrı ayrı doldurup test et. Birini değil ikisini birlikte değiştir."},
+ tekaku:{a:"24 V sistemde tek aküden 12 V çekilmiş",h:"Tüketici",n:"Telsiz, teyp gibi 12 V cihaz tek aküye bağlanırsa yalnız o akü boşalır.",k:"İki akünün ortasındaki köprüden çıkan ek kablo var mı bak.",o:"Cihazı 24/12 V dönüştürücü üzerinden bağla."},
+ kacak:{a:"Kontak kapalıyken akım kaçağı var",h:"Tüketici",n:"Kapanmayan röle, takip cihazı veya sonradan eklenen tesisat aküyü araç dururken boşaltır.",k:"Her şey kapalı ve üniteler uykudayken akü eksisine seri ampermetre bağla. Sürekli 50-80 mA üstü şüphelidir, üreticiye göre değişir.",o:"Sigortaları tek tek çek. Akım hangisinde düşerse kaçak o devrededir."},
+ kisatur:{a:"Akü dolacak kadar çalışmıyor",h:"Tüketici",n:"Kısa çalışma, uzun rölanti ve çok sayıda ek lamba yüzünden alternatör harcananı yerine koyamaz.",k:"Bütün yükler açıkken rölantide akü voltajını ölç. Devirle normale çıkıyorsa kullanım kaynaklıdır.",o:"Aküyü düzenli tam şarj et, gereksiz yükü azalt."},
+ sens:{a:"Regülatörün ölçme kablosu kopuk",h:"İkaz",n:"Bazı regülatörler akü voltajını ayrı bir kabloyla ölçer. Kablo koparsa aküyü boş sanıp fazla şarj edebilir.",k:"Alternatör soketindeki ölçme ucunda akü voltajı ara. Her alternatörde bulunmaz.",o:"Kabloyu ve sigortasını onar."},
+ rulman:{a:"Alternatör veya gergi rulmanı bozuk",h:"Kayış",n:"Bozuk rulman ses yapar, ilerleyince kasnağı kilitleyip kayışı yakar.",k:"Motor durmuşken kayışı çıkar, kasnakları elle çevir. Pürüz ve boşluk ara.",o:"Rulmanı veya parçayı değiştir."},
+ gosterge:{a:"Gösterge yanlış okuyor",h:"İkaz",n:"Göstergenin kendi beslemesi veya şasesi kötüyse voltajı düşük ya da oynak gösterir.",k:"Akü uçlarını multimetreyle ölç, göstergeyle karşılaştır.",o:"Gösterge soketini ve şasesini onar."}
+};
+
+// Daraltma soruları. Seçenek: [metin, etki, bunun anlamı]
+// etki: ele = temize çıkar, kalan = yalnız bunlar kalsın, art/cok = güçlendir, azal = zayıflat, git = başka belirtiye geç
+// ister: bu sebeplerden biri hâlâ şüpheliyse sor. olc: ölçüm adımı. Süslü parantezler belirtiden dolar.
+const SORU = {
+ // --- tek lamba
+ karsi:{s:"{es} yanıyor mu?",w:"İki lamba ortak kumandayı ve röleyi kullanır. Biri yanıyorsa ortak parçalar çalışıyordur.",o:[
+  ["Yanıyor",{ele:["ortak","cekici"],azal:["dsase"]},"Eş lamba yandığına göre ortak besleme çalışıyor."],
+  ["O da yanmıyor",{git:"{iki}"},"İki lamba birden yanmadığı için arıza büyük olasılıkla ortak parçada."]]},
+ komsu:{s:"Aynı yerdeki {komsu} yanıyor mu?",w:"Yan yana duran lambalar çoğu zaman aynı soketi ve şaseyi paylaşır.",o:[
+  ["Yanıyor",{azal:["sase","dkablo"]},"Aynı yerdeki lamba çalıştığı için ortak şase olasılığı düştü."],
+  ["O da yanmıyor",{cok:["sase","soket"],art:["dkablo"],azal:["ampul","sigorta","modul"]},"İki farklı işlev aynı yerde birlikte kesilmiş, ortak soket ve şase öne çıktı."],
+  ["Böyle bir lamba yok",{},""]]},
+ tip:{s:"Lamba hangi tipte?",w:"Telli ampul gözle kontrol edilir. LED ve ksenonda arada bir elektronik sürücü vardır.",o:[
+  ["Telli ampul (halojen)",{ele:["modul"]},"Telli ampulde elektronik sürücü yoktur."],
+  ["LED",{ele:["ampul"],art:["modul"]},"LED lambada değişen telli ampul yoktur."],
+  ["Ksenon",{art:["modul"]},"Ksenonda ampulün yanında ateşleme ünitesi de bozulabilir."]]},
+ tel:{s:"Ampulü söküp teline bak. Nasıl görünüyor?",w:"En sık arıza ve en ucuz kontrol budur.",ister:["ampul"],n:"Lambayı kapat ve soğumasını bekle.",o:[
+  ["Tel kopuk veya cam kararmış",{kalan:["ampul"]},"Kopuk tel arızayı doğrudan gösterir."],
+  ["Sağlam görünüyor",{azal:["ampul"]},"Tel sağlam görünüyor ama gözle görülmeyen kopukluk olabilir, bu yüzden elenmedi."]]},
+ soketgoz:{s:"Soketin durumu nasıl?",w:"Oksit ve erime gözle görülür, ölçü aleti istemez.",ister:["soket"],o:[
+  ["Oksitli, erimiş veya gevşek",{cok:["soket"]},"Sokette görünür hasar var."],
+  ["Temiz ve sıkı",{azal:["soket"]},"Soket gözle sağlam görünüyor."]]},
+ sigorta:{s:"{lamba} sigortası sağlam mı?",w:"Sigorta devrenin başındadır. Durumu, arızanın kısa devre mi kopukluk mu olduğunu söyler.",ister:["sigorta"],o:[
+  ["Atmış",{kalan:["sigorta","kisa"]},"Atmış sigorta, devreden fazla akım geçtiğini gösterir."],
+  ["Sağlam",{ele:["sigorta","kisa"]},"Sigorta sağlam, kısa devre de olsaydı atardı."]]},
+ yenisig:{s:"Aynı amperde yeni sigorta takınca ne oluyor?",w:"Yeni sigorta dayanıyorsa arıza geçiciydi. Hemen atıyorsa devrede kısa devre sürüyor.",ister:["kisa"],sonra:["sigorta",0],o:[
+  ["Hemen atıyor",{kalan:["kisa"]},"Yeni sigortanın atması kısa devrenin sürdüğünü gösterir."],
+  ["Dayanıyor, lamba yanıyor",{kalan:["sigorta"]},"Yeni sigorta dayandı, devre şu an normal."]]},
+ uc:{s:"Lamba açıkken sokette artı uç ile şase ucu arasında kaç volt var?",w:"Bu tek ölçüm devreyi ikiye böler. Gerilim varsa sorun lambada, yoksa lambadan önce veya şasededir.",olc:1,n:"Soket takılıyken, kablonun arkasından ölç. Lamba sökülüyken ölçersen kötü bir bağlantı bile tam voltaj gösterebilir, çünkü akım geçmeyince direnç gerilim düşürmez.",o:[
+  ["Akü voltajına yakın",{kalan:["ampul","modul","soket","parca","ampul2"]},"Gerilim ve şase sokete kadar geliyor. Arıza lambada veya soketin temasında."],
+  ["Yok veya çok düşük",{ele:["ampul","modul","parca"]},"Lambaya çalışacak gerilim gelmiyor, lamba şüpheli değil."]]},
+ deneme:{s:"Sağlam olduğunu bildiğin bir ampulle dene. Yandı mı?",w:"Gerilim sokete kadar geldiği için geriye ampul ile temas kaldı.",ister:["ampul"],o:[
+  ["Yandı",{kalan:["ampul"]},"Yeni ampul yandı, eskisi arızalıymış."],
+  ["Yine yanmadı",{ele:["ampul"]},"Sağlam ampul de yanmadı, arıza ampulde değil."]]},
+ sasetest:{s:"Aynı artı uç ile sağlam bir şase (akü eksisi) arasında kaç volt var?",w:"Ölçü aletinin eksi ucunu değiştirerek şase hattını devreden çıkarırsın. Şimdi gerilim görünüyorsa eksik olan şaseydi.",olc:1,ister:["sase","ortaksase"],o:[
+  ["Akü voltajına yakın",{kalan:["sase","soket","ortaksase"]},"Artı geliyor ama lambanın dönüş yolu kopuk."],
+  ["Yine yok",{ele:["sase","ortaksase"]},"Artı besleme gelmiyor. Arıza şasede değil, beslemede."]]},
+ siguc:{s:"Sigorta takılıyken iki ucunda da gerilim var mı?",w:"Arızanın sigortadan önce mi sonra mı olduğunu ayırır.",olc:1,ister:["kablo","ortak","kontrol","sigorta"],n:"Lamba açık olsun. Ölçü aletinin eksi ucunu sağlam bir şaseye tut.",o:[
+  ["İki uçta da var",{ele:["sigorta","kisa"],azal:["ortak","kontrol","anahtar","role","anabes"],art:["kablo","soket"]},"Sigortaya kadar besleme geliyor, arıza sigortadan sonra."],
+  ["Yalnız bir uçta var",{kalan:["sigorta","kisa"]},"Gerilim sigortanın içinden geçemiyor, sigorta kopuk."],
+  ["Hiçbirinde yok",{ele:["sigorta","kablo","soket","kisa"],art:["ortak","kontrol","anahtar","role"]},"Besleme sigortaya hiç ulaşmıyor, arıza daha önce."],
+  ["Bu lambanın ayrı sigortası yok",{ele:["sigorta"],art:["kontrol"]},"Ayrı sigorta yoksa lambayı büyük olasılıkla kontrol ünitesi besliyor."]]},
+ surek:{s:"Sigorta çıkışı ile soket arasında süreklilik var mı?",w:"Kablonun içten kopuk olup olmadığını gösterir.",olc:1,ister:["kablo","kabloort"],n:"Akü şalterini kapat, soketi ve sigortayı sök. Direnç kademesi yalnız gerilimsiz devrede kullanılır.",o:[
+  ["Var (0 Ω'a yakın)",{ele:["kablo","kabloort"]},"Kablo baştan sona iletken."],
+  ["Yok (sonsuz)",{kalan:["kablo","kabloort"]},"Akımın geçeceği iletken yol kopuk."]]},
+ // --- iki lamba birden
+ oburfar:{s:"{komsu} yanıyor mu?",w:"Başka bir lamba çalışıyorsa akü, ana besleme ve çoğu zaman ortak şase de çalışıyordur.",o:[
+  ["Yanıyor",{azal:["ortaksase","anabes"]},"Diğer lamba yandığı için ana besleme ve şase olasılığı düştü."],
+  ["O da yanmıyor",{cok:["ortaksase","anabes"],art:["kabloort"],azal:["ampul2","anahtar"]},"Farklı işlevler birlikte kesilmiş, ortak besleme ve şase öne çıktı."],
+  ["Böyle bir lamba yok",{},""]]},
+ selektor:{s:"Selektör yapınca uzun farlar yanıyor mu?",w:"Selektör çoğu araçta kolun başka bir kontağından geçer ama aynı ampulleri kullanır.",o:[
+  ["Yanıyor",{ele:["ampul2","ortaksase"],cok:["anahtar"],azal:["kabloort","sigorta","role","kisa"]},"Selektörde yandığına göre ampuller ve şase sağlam."],
+  ["Yanmıyor",{azal:["anahtar"]},"İki ayrı kontak birden çalışmıyor, kolun kendisi daha az olası."]]},
+ ikaz:{s:"Göstergede uzun far ikazı yanıyor mu?",w:"İkaz, komutun koldan çıktığını gösterir.",o:[
+  ["Yanıyor",{azal:["anahtar","kontrol"],art:["ampul2","role","sigorta"]},"Komut çıkıyor, arıza komuttan sonra."],
+  ["Yanmıyor",{art:["anahtar","kontrol","role"],azal:["ampul2","ortaksase"]},"Komut çıkmıyor olabilir."]]},
+ roleses:{s:"{ac} röleden tık sesi geliyor mu?",w:"Tık sesi rölenin bobinine komut geldiğini gösterir. Kontağın akım geçirdiğini göstermez.",ister:["role"],n:"Yanında biri varken dinle veya parmağını röleye koy. Bazı araçlarda röle yerine kontrol ünitesi vardır.",o:[
+  ["Geliyor",{azal:["anahtar","kontrol","musur","gerimus"]},"Kumanda röleye ulaşıyor. Röle kontağı ve sonrası şüpheli."],
+  ["Gelmiyor",{art:["anahtar","kontrol","role","musur","gerimus"],azal:["ampul2","ortaksase","kabloort"]},"Röle çekmiyor. Komut gelmiyor ya da bobin yanık."],
+  ["Bu devrede röle yok",{ele:["role"],art:["kontrol"]},"Devrede röle bulunmuyor."]]},
+ roledegis:{s:"Röleyi aynı numaralı sağlam bir röleyle değiştir. Düzeldi mi?",w:"Ölçü aleti gerektirmeyen kesin bir testtir.",ister:["role"],n:"Üzerindeki numara ve uç dizilişi aynı olmalı.",o:[
+  ["Düzeldi",{kalan:["role"]},"Yeni röleyle çalıştı, eski röle arızalı."],
+  ["Değişmedi",{ele:["role"]},"Sağlam röle de sonucu değiştirmedi."]]},
+ kumanda:{s:"{komut} rölenin bobin uçlarında (85-86) gerilim var mı?",w:"Bobinde gerilim varsa kumanda işini yapmıştır.",olc:1,ister:["anahtar","kontrol","musur","gerimus"],n:"Röle yuvasından, iki bobin ucu arasında ölç. Röle yoksa kumandanın çıkış ucunu ölç.",o:[
+  ["Var",{ele:["anahtar","kontrol","musur","gerimus"]},"Komut geliyor, kumanda tarafı çalışıyor."],
+  ["Yok",{ele:["role","kabloort","ortaksase","ampul2"]},"Komut gelmiyor. Arıza röleden önce."]]},
+ ortakuc:{s:"Lamba soketinde artı uç ile sağlam şase arasında gerilim var mı?",w:"Beslemenin lambaya ulaşıp ulaşmadığını gösterir.",olc:1,ister:["ampul2","ortaksase","kabloort"],n:"Lamba açık konumda olsun. Ölçü aletinin eksi ucunu akü eksisine tut.",o:[
+  ["Var",{kalan:["ampul2","ortaksase","modul"]},"Besleme lambaya kadar geliyor. Geriye ampuller ve şase kaldı."],
+  ["Yok",{ele:["ampul2","ortaksase"]},"Besleme gelmiyor. Arıza lambadan önce."]]},
+ sasekayip:{s:"Lamba açıkken soketin şase ucu ile akü eksisi arasında kaç volt var?",w:"Sağlam şasede gerilim neredeyse sıfırdır. Görülen gerilim, yolda kaybolan gerilimdir.",olc:1,ister:["ortaksase","dsase"],o:[
+  ["0,5 V'tan belirgin yüksek",{kalan:["ortaksase","dsase"]},"Şase yolunda gerilim kayboluyor."],
+  ["Sıfıra yakın",{ele:["ortaksase","dsase"]},"Şase yolu temiz."]]},
+ pedal:{s:"{musurtest}",w:"Müşür basit bir anahtardır. Girişindeki gerilim, çalışınca çıkışında da görünmelidir.",olc:1,ister:["musur","gerimus"],n:"Araç takozlu, motor durmuş, kontak açık olsun. Elektronik pedal sensöründe bu ölçüm geçmez, arıza kodu okunur.",o:[
+  ["Girişte var, çıkışta yok",{kalan:["musur","gerimus"]},"Gerilim müşürün içinden geçemiyor."],
+  ["İkisinde de var",{ele:["musur","gerimus","sigorta","kisa"]},"Müşür çalışıyor."],
+  ["Girişte de yok",{ele:["musur","gerimus"],art:["sigorta","kontrol","anabes"]},"Müşüre besleme gelmiyor."]]},
+ sartkontrol:{s:"Kontak ve kısa far açıkken tekrar dene. Yandı mı?",w:"Bu lamba çoğu araçta tek başına yanmaz.",ister:["sartyok"],o:[
+  ["Yandı",{kalan:["sartyok"]},"Lamba şartı sağlanınca yandı, arıza yok."],["Yine yanmadı",{ele:["sartyok"]},"Şart sağlandığı halde yanmadı."]]},
+ // --- sinyal
+ dortlu:{s:"Dörtlüleri yakınca {sinyer} yanıp sönüyor mu?",w:"Dörtlü ile sinyal aynı ampulleri kullanır ama farklı anahtardan geçer.",o:[
+  ["Evet",{ele:["ampul2","ortaksase","kabloort","ampul"],azal:["flasor"],cok:["sinkol"],art:["dortlu","sigorta"]},"Lambalar, kablolar ve şase dörtlüde çalışıyor. Arıza seçim tarafında."],
+  ["Hayır",{azal:["sinkol","dortlu"],art:["kabloort","ortaksase","flasor","kontrol"]},"İki farklı anahtarla da çalışmıyor, anahtarlar daha az olası."]]},
+ sinses:{s:"Sinyal verince tık tık sesi geliyor mu?",w:"Ses, flaşörün çalıştığını gösterir. Yeni araçlarda ses hoparlörden gelebilir.",o:[
+  ["Normal hızda",{azal:["flasor","sigorta","sinkol"],art:["kabloort","ortaksase"]},"Flaşör çalışıyor."],
+  ["Hızlı",{art:["ampul2"],azal:["flasor","sigorta","sinkol"]},"Hızlı tık, flaşörün eksik akım gördüğünü gösterir."],
+  ["Hiç yok",{art:["flasor","sinkol","sigorta","dortlu"]},"Flaşöre besleme gelmiyor veya flaşör çalışmıyor."]]},
+ flasuc:{s:"Sinyal açıkken flaşörün girişinde (49) ve çıkışında (49a) gerilim var mı?",w:"Flaşörün sağlam olup olmadığını doğrudan gösterir.",olc:1,ister:["flasor"],o:[
+  ["Girişte var, çıkışta yok",{kalan:["flasor"]},"Besleme geliyor ama flaşör çıkış vermiyor."],
+  ["Girişte yok",{ele:["flasor","sinkol"],art:["sigorta","dortlu","kontrol"]},"Flaşöre besleme gelmiyor."],
+  ["Çıkışta gelip gidiyor",{ele:["flasor","sigorta"]},"Flaşör çalışıyor, arıza ondan sonra."]]},
+ hepsihizli:{s:"O tarafta yanmayan bir sinyal lambası var mı? Dorse takılıysa ona da bak.",w:"Flaşör, eksik ampulü akımın azalmasından anlar ve hızlanır.",o:[
+  ["Var",{cok:["ampul"],art:["sase","soket"],ele:["flasor","yanlisampul"]},"Yanmayan lamba akımı azaltıyor, hızlanmanın sebebi bu."],
+  ["Hepsi yanıyor",{ele:["ampul"],cok:["yanlisampul"],art:["flasor"],azal:["soket","sase"]},"Bütün lambalar yanıyor, akım başka sebeple düşük."]]},
+ ledtak:{s:"Yakın zamanda LED veya farklı güçte ampul takıldı mı?",w:"LED çok az akım çeker, flaşör bunu yanık ampul sanır.",ister:["yanlisampul"],o:[
+  ["Evet",{cok:["yanlisampul"]},"Değişen ampulle belirtinin başlaması güçlü bir ipucudur."],["Hayır",{azal:["yanlisampul"]},"Ampul değişmemiş."]]},
+ // --- sönmüyor / karışık / soluk
+ rolesok:{s:"Röleyi sökünce lamba sönüyor mu?",w:"Röle sökülünce normal besleme yolu kesilir. Lamba yine yanıyorsa akım başka yoldan geliyordur.",o:[
+  ["Sönüyor",{ele:["artikisa"]},"Akım röleden geçiyor."],
+  ["Yanmaya devam ediyor",{ele:["roleyap","anahtar","musur","gerimus","kontrol"]},"Röle yokken de yandığına göre başka bir artıdan besleniyor."],
+  ["Röle bulamadım",{},""]]},
+ musurcek:{s:"{musuradi} soketini çekince lamba sönüyor mu?",w:"Soket çekilince müşürden komut gelemez.",ister:["musur","anahtar"],o:[
+  ["Sönüyor",{kalan:["musur","anahtar"]},"Lamba, komut kesilince söndü. Komut takılı kalmış."],["Sönmüyor",{ele:["musur","anahtar"]},"Komut kesildiği halde yanıyor."]]},
+ motorla:{s:"Motor çalışırken lambalar normale dönüyor mu?",w:"Motor çalışınca araç alternatörden beslenir. Bu, aküyü alternatörden ayırır.",o:[
+  ["Evet, parlaklaşıyor",{art:["akuzayif"],azal:["ortaksase","sarjdusuk","soket"]},"Alternatör gelince düzeliyor, akü zayıf olabilir."],
+  ["Hayır, soluk kalıyor",{art:["sarjdusuk","ortaksase"],azal:["akuzayif"]},"Motor çalışınca da düzelmiyor."]]},
+ aku_motor:{s:"Motor çalışırken akü uçlarında kaç volt var?",w:"Bu değer hem aküyü hem alternatörü bir arada gösterir.",olc:1,n:"Motoru rölantinin biraz üstünde tut. Dönen parçalara dikkat et.",o:[
+  ["Normal: 13,5-14,8 V (24 V'ta 27-29,5 V)",{ele:["sarjdusuk","sarjyuksek"],art:["ortaksase","soket","titresim"]},"Şarj voltajı normal."],
+  ["Düşük: 13 V altı (24 V'ta 26 V altı)",{cok:["sarjdusuk"],azal:["ortaksase"],ele:["sarjyuksek"]},"Alternatör yeterli gerilim vermiyor."],
+  ["Yüksek: 15 V üstü (24 V'ta 30 V üstü)",{cok:["sarjyuksek"],ele:["sarjdusuk"]},"Voltaj yüksek, lambalar zorlanıyor."]]},
+ sallama:{s:"Lamba açıkken lambayı, soketi ve kabloyu tek tek oynat. Işık değişiyor mu?",w:"Gevşek temas hareketle belli olur.",o:[
+  ["Soketi oynatınca değişiyor",{cok:["soket"]},"Temas soket çevresinde kesiliyor."],
+  ["Kabloyu oynatınca değişiyor",{cok:["kablo","kabloort"]},"Kablo içten kopmak üzere."],
+  ["Lamba gövdesini oynatınca değişiyor",{cok:["sase","titresim","ortaksase"]},"Lambanın bağlantısı ve şasesi gevşek."],
+  ["Değişmiyor",{azal:["soket","kablo","titresim"]},"Bu noktalarda gevşeklik görünmedi."]]},
+ // --- sigorta sürekli atıyor
+ neanda:{s:"Sigorta ne zaman atıyor?",w:"Atma anı, kısa devrenin hangi bölümde olduğunu gösterir.",o:[
+  ["Takar takmaz",{cok:["kisa"],azal:["parcakisa","asiriyuk"]},"Lamba açılmadan atıyor, sürekli artılı kabloda kısa devre var."],
+  ["Lambayı açınca",{art:["kisa","parcakisa"],azal:["asiriyuk"]},"Kısa devre anahtardan sonraki bölümde."],
+  ["Bir süre çalıştıktan sonra",{cok:["asiriyuk"],azal:["kisa"]},"Yavaş ısınarak atıyor, akım sınırın biraz üstünde."],
+  ["Yolda, sarsıntıda",{cok:["kisa"],azal:["asiriyuk","parcakisa"]},"Hareketle şaseye değen bir kablo var."]]},
+ parcasok:{s:"O devredeki lambaların soketlerini çıkar, yeni sigorta tak. Yine atıyor mu?",w:"Yükleri ayırınca geriye yalnız kablo kalır.",o:[
+  ["Yine atıyor",{ele:["parcakisa","asiriyuk"]},"Lambalar yokken de atıyor, arıza kabloda."],
+  ["Atmıyor",{ele:["kisa"]},"Kablo sağlam, arıza ayırdığın lambalardan birinde."]]},
+ ekyuk:{s:"Bu devreye sonradan lamba veya cihaz eklendi mi?",w:"Her ek lamba akımı artırır, sigorta ise eski yüke göre seçilmiştir.",ister:["asiriyuk"],o:[
+  ["Evet",{cok:["asiriyuk"]},"Ek yük, akımı sigortanın sınırına getirmiş olabilir."],["Hayır",{azal:["asiriyuk"]},"Devrede ek yük yok."]]},
+ // --- dorse
+ digerdorse:{s:"Aynı çekici başka bir dorseyle, ya da bu dorse başka bir çekiciyle normal mi?",w:"Arızanın çekicide mi dorsede mi olduğunu ayırmanın en hızlı yolu budur.",o:[
+  ["Çekici başka dorseyle normal",{ele:["cekici"],azal:["fis"]},"Çekici besleme veriyor, arıza dorsede veya fişte."],
+  ["Dorse başka çekiciyle normal",{kalan:["cekici","fis"]},"Dorse sağlam, arıza çekicide veya spiral kabloda."],
+  ["Deneyemiyorum",{},""]]},
+ fisuc:{s:"Çekicideki prizde ilgili uçta gerilim var mı?",w:"Fiş, iki araç arasındaki sınırdır. Orada ölçüm yapmak devreyi ikiye böler.",olc:1,ister:["cekici"],n:"İlgili lambayı aç, ölçü aletinin eksi ucunu çekici şasisine tut.\n15'li fiş: 1 sol sinyal, 2 sağ sinyal, 3 arka sis, 4 şase, 5 sol park, 6 sağ park, 7 stop, 8 geri vites, 9 sürekli artı.\n7'li N fişi: 1 şase, 2 sol park, 3 sol sinyal, 4 stop, 5 sağ sinyal, 6 sağ park.\n7'li S fişi: 1 şase, 3 geri vites, 4 sürekli artı, 6 kontak artısı, 7 arka sis.\nBazı yeni çekiciler dorse takılı değilken çıkışı kapatır, o zaman fiş takılıyken ölç.",o:[
+  ["Var",{ele:["cekici"]},"Çekici görevini yapıyor."],
+  ["Yok",{kalan:["cekici"]},"Gerilim çekiciden çıkmıyor."]]},
+ spiral:{s:"Lambalar açıkken spiral kabloyu ve fişi oynat. Değişiyor mu?",w:"Fiş ve spiral en çok hareket eden, en çok ıslanan yerdir.",ister:["fis"],o:[
+  ["Değişiyor veya pinler paslı",{cok:["fis"]},"Temas fişte veya spiralde kesiliyor."],["Değişmiyor, pinler temiz",{azal:["fis"]},"Fiş ve spiral gözle sağlam."]]},
+ dsaseolc:{s:"Lambalar açıkken dorse şasisi ile çekici şasisi arasında kaç volt var?",w:"Sağlam bağlantıda iki şasi aynı gerilimdedir. Fark varsa akım zorla dönüyordur.",olc:1,ister:["dsase"],o:[
+  ["0,5 V'tan belirgin yüksek",{kalan:["dsase","fis"],art:["dsase"]},"Ortak dönüş yolunda gerilim kayboluyor."],["Sıfıra yakın",{ele:["dsase"]},"Dorse şasesi sağlam."]]},
+ kutu:{s:"Dorse dağıtım kutusunu aç. Su, pas veya gevşek kablo var mı?",w:"Bütün dorse kabloları bu kutudan geçer.",ister:["dkablo","ddagitim"],o:[
+  ["Var",{cok:["dkablo","ddagitim"]},"Kutuda görünür sorun var."],["Kuru ve düzgün",{azal:["ddagitim","dkablo"]},"Kutu gözle sağlam."]]},
+ dcek:{s:"Dorse fişi çekiliyken yeni sigorta dayanıyor mu?",w:"Fiş çekilince dorse tesisatı devreden çıkar.",o:[
+  ["Dayanıyor",{ele:["kisa"]},"Çekici tek başına normal, kısa devre dorsede veya spiralde."],["Yine atıyor",{kalan:["kisa"]},"Dorse yokken de atıyor, kısa devre çekicide."]]},
+ spiraltek:{s:"Dorseden ayrılmış spirali yalnız çekiciye tak. Sigorta atıyor mu?",w:"Spirali dorseden ayrı denemek ikisini birbirinden ayırır.",ister:["fis"],o:[
+  ["Atıyor",{kalan:["fis"]},"Dorse bağlı değilken de atıyor, kısa devre spiralde."],["Atmıyor",{ele:["fis"]},"Spiral sağlam."]]},
+ // --- marş
+ gosterge:{s:"Kontağı açınca gösterge ışıkları nasıl?",w:"Gösterge yanıyorsa akü ve şalter en azından küçük akımı veriyordur.",o:[
+  ["Hiç yanmıyor",{cok:["salter","akubos","kutup"],azal:["emniyet","kablo50","solenoid","mrole","ecu","msigorta"]},"Araçta hiç elektrik yok gibi, akü çevresi öne çıktı."],
+  ["Soluk",{cok:["akubos","kutup"],azal:["salter","emniyet","mrole","kontak","kablo50","ecu","msigorta"]},"Gerilim düşük, akü veya kutup başı öne çıktı."],
+  ["Normal",{azal:["salter"]},"Küçük akım geçiyor. Akü yine de marş için zayıf olabilir."]]},
+ kararma:{s:"Farları yak ve marşa bas. Farlar ne yapıyor?",w:"Farlar, marşın akım çekip çekmediğini gösteren basit bir ölçü aletidir.",o:[
+  ["Belirgin kararıyor veya sönüyor",{cok:["akubos","kutup"],art:["sikisik"],azal:["emniyet","kontak","mrole","kablo50","ecu","msigorta","solenoid","anakablo"]},"Büyük akım çekiliyor ya da besleme çöküyor."],
+  ["Parlaklığı değişmiyor",{azal:["akubos","kutup","sikisik","salter"],art:["solenoid","mrole","emniyet","kontak","kablo50","marsmot","anakablo","motorsase"]},"Marş akım çekmiyor, devre bir yerde açık."]]},
+ emniyetdene:{s:"Boş vites, tam basılı debriyaj, çekili park freni ve kilitli hidrolik koluyla dene. Bastı mı?",w:"Araç bu şartlardan biri eksikse marşı bilerek engeller. Kontrolü bedavadır.",ister:["emniyet"],n:"Vitesi birkaç kez boşa alıp oynat. Acil stop düğmelerini çevirip bırak.",o:[
+  ["Bastı",{kalan:["emniyet"]},"Şart sağlanınca çalıştı."],["Basmadı",{azal:["emniyet"]},"Şartlar tamam görünüyor ama sensörü yine de bozuk olabilir."]]},
+ kilit:{s:"Göstergede anahtar veya kilit simgesi yanıyor ya da yanıp sönüyor mu?",w:"Bu simge, aracın anahtarı tanımadığını gösterir.",ister:["ecu"],o:[
+  ["Evet",{cok:["ecu"]},"Araç marş izni vermiyor olabilir."],["Hayır",{azal:["ecu"]},"Anahtar tanıma sorunu görünmüyor."]]},
+ akuolc:{s:"Araç dinlenmişken akü uçlarında kaç volt var?",w:"Yüksüz voltaj akünün doluluğunu gösterir, gücünü göstermez.",olc:1,ister:["akubos","kalin","sarjdusuk"],n:"Yeni durmuş araçta farları bir dakika yakıp söndür, sonra ölç.",o:[
+  ["12,4 V ve üstü (24 V'ta 24,8 V)",{azal:["akubos"]},"Akü dolu görünüyor ama yük altında çökebilir, elenmedi."],
+  ["12,2 V altı (24 V'ta 24,4 V)",{cok:["akubos"],art:["sarjdusuk"]},"Akü yarıdan az dolu."],
+  ["Arada",{art:["akubos"]},"Akü tam dolu değil."]]},
+ takviye:{s:"Sağlam bir aküyle takviye yapınca marş normal basıyor mu?",w:"Takviye akünün zayıf olup olmadığını ayırır.",ister:["akubos"],n:"Aynı voltajda akü kullan. Son eksi ucu aküye değil motor bloğuna veya temiz şaseye bağla.",o:[
+  ["Basıyor",{kalan:["akubos","kutup","sarjdusuk","salter"]},"Dışarıdan güç gelince çalıştı, marş motoru sağlam."],
+  ["Değişmedi",{ele:["akubos","sarjdusuk"]},"Sağlam akü de çözmedi."]]},
+ uc50:{s:"Marşa basılırken marş motorunun 50 ucunda gerilim var mı?",w:"50 ucu kumanda devresinin sonudur. Arızayı kumanda ve marş motoru olarak ikiye böler.",olc:1,n:"Vites boşta, park freni çekili, araç takozlu olsun. Biri marşa bassın, sen dönen parçalardan uzak dur.",o:[
+  ["Akü voltajına yakın",{kalan:["solenoid","marsmot","motorsase","akubos","kutup","sikisik","anakablo"]},"Komut marş motoruna ulaşıyor. Kumanda devresi çalışıyor."],
+  ["Yok veya düşük",{ele:["solenoid","marsmot","motorsase","sikisik","anakablo"]},"Komut marş motoruna ulaşmıyor."]]},
+ rolebob:{s:"Marşa basılırken marş rölesinin bobinine gerilim geliyor mu?",w:"Rölenin öncesini ve sonrasını ayırır.",olc:1,ister:["mrole","kablo50"],o:[
+  ["Geliyor",{ele:["kontak","emniyet","ecu"]},"Anahtar, emniyet ve ünite izin veriyor. Arıza röle veya sonrasında."],
+  ["Gelmiyor",{ele:["mrole","kablo50"]},"Röleye komut gelmiyor."]]},
+ mroledegis:{s:"Marş rölesini aynı numaralı sağlam röleyle değiştir. Düzeldi mi?",w:"Röleyi ölçüm yapmadan dener.",ister:["mrole"],o:[
+  ["Düzeldi",{kalan:["mrole"]},"Eski röle arızalı."],["Değişmedi",{ele:["mrole"]},"Röle değişince sonuç değişmedi."]]},
+ msigortabak:{s:"Marş veya kontak sigortası atmış mı?",w:"Küçük bir sigorta bütün marş kumandasını durdurabilir.",ister:["msigorta"],o:[
+  ["Atmış",{kalan:["msigorta"]},"Kumanda beslemesi kesik."],["Sağlam",{ele:["msigorta"]},"Kumanda beslemesinin sigortası sağlam."]]},
+ cikis50:{s:"Marş konumunda kontak anahtarının 50 çıkışında gerilim var mı?",w:"Komutun anahtardan çıkıp çıkmadığını gösterir.",olc:1,ister:["kontak"],o:[
+  ["Yok",{kalan:["kontak","msigorta"]},"Komut anahtardan çıkmıyor."],["Var",{ele:["kontak","msigorta"]},"Anahtar komutu veriyor, arıza ondan sonra."]]},
+ kutupolc:{s:"Marşa basılırken akü kutbu ile üzerindeki başlık arasında gerilim var mı?",w:"Aynı noktadaki iki parça arasında gerilim olmamalıdır. Varsa temas direnci vardır.",olc:1,ister:["kutup"],n:"Bir ucu kutbun ortasına, diğerini başlığa değdir. İki kutup için de yap.",o:[
+  ["0,2 V'tan belirgin yüksek",{kalan:["kutup"]},"Gerilim kutup başında kayboluyor."],["Sıfıra yakın",{ele:["kutup"]},"Kutup teması sağlam."]]},
+ artikayip:{s:"Marşa basılırken akü artısı ile marş motorunun ana ucu arasında kaç volt var?",w:"Kablonun iki ucu arasındaki gerilim, kabloda kaybolan gerilimdir.",olc:1,ister:["anakablo"],o:[
+  ["0,5 V üstü (24 V'ta 1 V)",{kalan:["anakablo","kutup","salter"]},"Artı hatta fazla kayıp var."],["Altında",{ele:["anakablo"]},"Artı kablo akımı taşıyor."]]},
+ eksikayip:{s:"Marşa basılırken motor bloğu ile akü eksisi arasında kaç volt var?",w:"Dönüş yolundaki kaybı gösterir. Marş yavaşsa sık atlanan sebep budur.",olc:1,ister:["motorsase"],o:[
+  ["0,5 V üstü (24 V'ta 1 V)",{kalan:["motorsase"]},"Şase hattında fazla kayıp var."],["Altında",{ele:["motorsase"]},"Motor şasesi sağlam."]]},
+ solcikis:{s:"Marşa basılırken solenoidin motora giden kalın ucunda gerilim var mı?",w:"Solenoidin içindeki büyük kontağı sınar.",olc:1,ister:["solenoid"],o:[
+  ["Aküden gelen uçta var, motor ucunda yok",{kalan:["solenoid"]},"Gerilim solenoidin içinden geçemiyor."],
+  ["İkisinde de var",{ele:["solenoid"],art:["marsmot"]},"Solenoid akımı geçiriyor."],
+  ["Aküden gelen uçta da yok",{ele:["solenoid","marsmot","sikisik"],art:["anakablo","kutup"]},"Ana gerilim marş motoruna ulaşmıyor."]]},
+ elle:{s:"Akü şalteri kapalıyken krank uygun kolla elle dönüyor mu?",w:"Elektrik arızasını mekanik sıkışmadan ayırır.",ister:["sikisik"],n:"Şalteri kapat, anahtarı üzerine al. Güvenli erişim yoksa bu adımı atla.",o:[
+  ["Dönüyor",{ele:["sikisik"]},"Motor serbest, sıkışma yok."],["Dönmüyor",{kalan:["sikisik"]},"Motor mekanik olarak kilitli. Marşa basmaya devam etme."]]},
+ soguk:{s:"Sorun yalnız soğuk havada mı oluyor?",w:"Soğuk hem yağı kalınlaştırır hem akünün gücünü düşürür.",ister:["kalin","onisit"],o:[
+  ["Evet",{art:["kalin","akubos"],cok:["onisit"],azal:["marsmot","motorsase","anakablo","krank","ecubes","stopsel"]},"Soğukla bağlantılı sebepler öne çıktı."],["Hayır, her zaman",{ele:["kalin","onisit"]},"Soğukla ilgisi yok."]]},
+ acilbak:{s:"Bütün acil stop düğmelerini çevirip bırak, tekrar dene. Çalıştı mı?",w:"Unutulan bir acil stop en ucuz sebeptir.",ister:["acil"],o:[
+  ["Çalıştı",{kalan:["acil"]},"Acil stop basılı kalmış."],["Çalışmadı veya düğme yok",{azal:["acil"]},"Acil stop daha az olası."]]},
+ duman:{s:"Marş dönerken egzozdan duman geliyor mu?",w:"Duman, silindire yakıt girdiğini gösterir.",o:[
+  ["Geliyor",{ele:["stopsel","acil","ecubes"],azal:["krank","ecu"],art:["onisit"]},"Yakıt püskürüyor ama tutuşmuyor."],
+  ["Hiç gelmiyor",{art:["stopsel","krank","ecubes","yakit","ecu"],azal:["onisit"]},"Silindire yakıt girmiyor."]]},
+ pompa:{s:"Yakıt el pompası sertleşiyor mu, depoda yakıt var mı?",w:"Elektriği aramadan önce yakıtın geldiğinden emin olursun.",ister:["yakit"],o:[
+  ["Yakıt var, pompa sertleşiyor",{azal:["yakit"]},"Yakıt besleme tarafı normal görünüyor."],["Sertleşmiyor veya yakıt yok",{cok:["yakit"]},"Yakıt hattı boş ya da hava alıyor."],["El pompası yok",{},""]]},
+ arizalamba:{s:"Kontağı açınca motor arıza ışığı kısa süre yanıyor mu?",w:"Ünite açılırken bu ışığı sınar. Yanması, ünitenin beslendiğini gösterir.",ister:["ecubes"],o:[
+  ["Yanıyor",{ele:["ecubes"]},"Motor ünitesi besleniyor."],["Hiç yanmıyor",{cok:["ecubes"]},"Ünite beslenmiyor olabilir."],["Böyle bir ışık yok",{azal:["ecubes","krank"],art:["stopsel"]},"Araç büyük olasılıkla mekanik enjeksiyonlu."]]},
+ devir:{s:"Marş dönerken devir göstergesi kıpırdıyor mu?",w:"Devir bilgisi çoğu araçta krank sensöründen gelir.",ister:["krank"],o:[
+  ["Kıpırdıyor",{azal:["krank"]},"Ünite devri görüyor."],["Sıfırda kalıyor",{art:["krank","ecubes"]},"Devir bilgisi gelmiyor olabilir."]]},
+ stopuc:{s:"Kontak açıkken stop solenoidinin ucunda gerilim var mı, tık sesi geliyor mu?",w:"Solenoid ile beslemesini ayırır.",olc:1,ister:["stopsel"],o:[
+  ["Gerilim var, tık yok",{kalan:["stopsel"]},"Besleme geliyor ama solenoid çekmiyor."],["Gerilim var, tık var",{ele:["stopsel"]},"Solenoid çalışıyor."],["Gerilim yok",{ele:["krank","onisit"],art:["acil","ecubes"]},"Solenoide besleme gelmiyor."],["Bu motorda yok",{ele:["stopsel"]},"Motorda stop solenoidi yok."]]},
+ kavrama:{s:"Krankı biraz elle çevirip tekrar dene. Bazen kavrıyor mu?",w:"Volanın yalnız bir bölgesi aşınmışsa konum değişince kavrar.",n:"Çevirmeden önce akü şalterini kapat.",o:[
+  ["Bazen kavrıyor",{cok:["volan"],azal:["disli"]},"Arıza konuma bağlı, volan dişlisi öne çıktı."],["Hiç kavramıyor",{art:["disli"],azal:["volan"]},"Her konumda boşa dönüyor."]]},
+ sokbak:{s:"Marş motoru sökülüyken dişli bir yöne dönüp diğer yöne kilitleniyor mu?",w:"Tek yönlü kavramanın çalışma şekli budur.",ister:["disli"],o:[
+  ["İki yöne de boşta",{kalan:["disli"]},"Kavrama aşınmış."],["Bir yöne kilitliyor",{ele:["disli"]},"Bendiks sağlam."]]},
+ rolecek:{s:"Marş rölesini sökünce marş duruyor mu?",w:"Akım yolunu röleden keserek arızayı ikiye bölersin.",n:"Marş durmuyorsa hemen akü şalterini kapat. Uzun süre dönen marş yanar.",o:[
+  ["Duruyor",{ele:["solyap","disli"]},"Komut röleden geliyor. Röle veya öncesi takılı."],["Durmuyor",{kalan:["solyap","disli","komutkisa"]},"Komut yokken de dönüyor."]]},
+ anahtarcek:{s:"Röle takılıyken bobininde, anahtar bırakıldığı halde gerilim var mı?",w:"Takılı kalan parçanın röle mi anahtar mı olduğunu gösterir.",olc:1,ister:["mroleyap"],n:"Akü şalteri açılınca marş dönebilir. Vites boşta olsun, marş motorunun 50 kablosunu ayır.",o:[
+  ["Var",{kalan:["kontak"]},"Anahtar bırakıldığı halde komut sürüyor."],["Yok",{ele:["kontak"]},"Komut kesilmiş, röle kontağı açılmıyor."]]},
+ kablo50cek:{s:"50 kablosu ayrılmışken şalteri açınca marş yine dönüyor mu?",w:"Komut kablosu yokken dönüyorsa kontak marş motorunun içinde yapışmıştır.",ister:["solyap"],n:"Şalter kapalıyken kabloyu ayır ve ucunu yalıt. Vites boşta olsun, şalteri kısa süre aç.",o:[
+  ["Dönüyor",{kalan:["solyap","disli"]},"Komut kablosu yok ama akım geçiyor."],["Dönmüyor",{kalan:["komutkisa","mroleyap","kontak"]},"Komut kablodan geliyormuş."]]},
+ tikvarmi:{s:"Basmadığı anda marş motorundan tık sesi geliyor mu?",w:"Tık varsa komut solenoide ulaşmıştır.",o:[
+  ["Geliyor",{azal:["emniyet","kontak","mrole","kablo50"],art:["solenoid","marsmot","kutup","akubos","motorsase"]},"Kumanda çalışıyor, güç tarafı şüpheli."],["Hiç ses yok",{art:["emniyet","kontak","mrole","kablo50"],azal:["marsmot","motorsase","akubos"]},"Komut marşa ulaşmıyor."]]},
+ vurma:{s:"Basmadığı anda marş gövdesine plastik tokmakla hafifçe vurunca basıyor mu?",w:"Titreşim, aşınmış kömürü kısa süre temas ettirir.",ister:["marsmot","solenoid"],n:"Vururken marşa başka biri bassın. Dönen parçalardan uzak dur.",o:[
+  ["Basıyor",{kalan:["marsmot","solenoid"],art:["marsmot"]},"Temas marş motorunun içinde kesiliyor."],["Fark etmiyor",{azal:["marsmot"]},"Kömür arızası daha az olası."]]},
+ // --- şarj
+ kayisbak:{s:"Motor durmuşken alternatör kayışına bak. Durumu nasıl?",w:"Kayış yoksa alternatör hiç üretmez. Kontrolü ücretsizdir.",ister:["kayis","rulman"],o:[
+  ["Kopuk, gevşek veya parlamış",{kalan:["kayis","rulman"],cok:["kayis"]},"Alternatör yeterince dönmüyor."],["Sağlam ve gergin",{ele:["kayis"]},"Kayış alternatörü çeviriyor."]]},
+ lambakontak:{s:"Kontak açık, motor durmuşken şarj lambası yanıyor mu?",w:"Lamba hem uyarıdır hem de birçok alternatörün ilk uyartım yoludur.",o:[
+  ["Yanıyor",{azal:["ikazdev"]},"İkaz yolu çalışıyor."],["Yanmıyor",{cok:["ikazdev"],art:["regulator"]},"İkaz yolu kesik, uyartım başlamıyor olabilir."],["Şarj lambası yok",{},""]]},
+ sarjolc:{s:"Motor çalışırken akü uçlarında kaç volt var?",w:"Şarj sisteminin temel ölçümüdür. Voltaj, dinlenmiş akününkinden yüksek olmalıdır.",olc:1,n:"Motoru orta devirde tut. Motor çalışırken akü kablosunu asla sökme, gerilim fırlar ve üniteler yanabilir.",o:[
+  ["Normal: 13,5-14,8 V (24 V'ta 27-29,5 V)",{ele:["kayis","alternator","regulator","bplus","sarjsig","sarjsase","sens"],art:["akubozuk","kacak","kisatur","dkisad","gosterge","dengesiz","tekaku"]},"Alternatör şu an yeterli gerilim veriyor."],
+  ["Düşük: 13 V altı (24 V'ta 26 V altı)",{ele:["kacak","dkisad","gosterge","sens","tekaku"],azal:["akubozuk","kisatur"],art:["regulator","alternator","kayis","bplus"]},"Aküye yeterli şarj gelmiyor."],
+  ["Yüksek: 15 V üstü (24 V'ta 30 V üstü)",{kalan:["regulator","sens","sarjsase"]},"Voltaj ayarlanmıyor."],
+  ["Oynak",{art:["regulator","bplus","kayis","sarjsase"],azal:["kacak","akubozuk","kisatur"]},"Şarj kesilip geliyor."]]},
+ bolc:{s:"Aynı anda alternatörün B+ ucunda kaç volt var?",w:"Alternatör çıkışı yüksek, akü düşükse gerilim yolda kayboluyordur.",olc:1,ister:["bplus","sarjsig","alternator","regulator"],n:"Eksi ucu akü eksisine tut. Kayış ve pervaneden uzak dur.",o:[
+  ["Aküdekinden belirgin yüksek",{kalan:["bplus","sarjsig","kutup"]},"Alternatör üretiyor, akım aküye ulaşamıyor."],["Aküdekiyle aynı",{ele:["bplus","sarjsig"]},"Aradaki kabloda kayıp yok."]]},
+ sarjsaseolc:{s:"Motor çalışırken alternatör gövdesi ile akü eksisi arasında kaç volt var?",w:"Şarj akımının dönüş yolunu sınar.",olc:1,ister:["sarjsase"],n:"Farları ve kaloriferi aç, yük altında ölç.",o:[
+  ["0,5 V ve üstü",{kalan:["sarjsase"]},"Dönüş yolunda fazla kayıp var."],["Sıfıra yakın",{ele:["sarjsase"]},"Alternatör şasesi sağlam."]]},
+ acolc:{s:"Motor çalışırken akü uçlarını AC kademesinde ölç. Sonuç?",w:"Alternatör içeride AC üretir, diyotlar bunu DC yapar. Diyot bozulursa AC dışarı sızar.",olc:1,ister:["alternator"],o:[
+  ["0,5 V'tan yüksek",{kalan:["alternator"]},"Diyotlar AC gerilimi geçiriyor."],["Düşük",{azal:["alternator"]},"Diyot arızası görünmüyor."]]},
+ dplus:{s:"Motor durmuşken D+ soketini alternatörden ayır, kontağı aç. Şarj lambası yanıyor mu?",w:"Kablo alternatörden ayrılınca lambanın sönmesi gerekir.",ister:["dkisad"],o:[
+  ["Yanıyor",{kalan:["dkisad"]},"Kablo bir yerde şaseye değiyor."],["Sönüyor",{ele:["dkisad"]},"Kabloda kısa devre yok."]]},
+ bekleme:{s:"Akü ne zaman boşalıyor?",w:"Dururken boşalıyorsa kaçak, çalışırken boşalıyorsa şarj sorunu akla gelir.",o:[
+  ["Gece veya birkaç gün dururken",{art:["kacak","akubozuk","alternator"],azal:["kayis","bplus","sarjsig","ikazdev"]},"Araç çalışmazken enerji gidiyor."],["Çalışırken de boşalıyor",{ele:["kacak"],art:["kayis","alternator","regulator","bplus","sarjsig"]},"Harcanan yerine konmuyor."]]},
+ kacakolc:{s:"Her şey kapalıyken aküden kaç miliamper çekiliyor?",w:"Kaçağı doğrudan ölçer.",olc:1,ister:["kacak"],n:"Eksi kablo ile akü eksisi arasına ampermetreyi seri bağla. Kapıları kapat, ünitelerin uykuya geçmesini bekle. Ölçüm sırasında marşa basma ve kontak açma, ölçü aleti yanar.",o:[
+  ["Sürekli 80 mA üstü",{kalan:["kacak","alternator"],cok:["kacak"]},"Araç dururken akım çekiliyor. Kaynağı sigortaları tek tek çekerek bulunur."],["50 mA altı",{ele:["kacak"]},"Kaçak yok."],["Arada",{},"Değer sınırda, üretici değerine bakmak gerekir."]]},
+ akutest:{s:"Tam şarj edip bir gece bekletince akü voltajını koruyor ve yük testini geçiyor mu?",w:"Akünün enerjiyi tutup tutmadığını gösterir.",ister:["akubozuk"],n:"Yük testini akücüler ücretsiz yapabilir. Akünün araçtan ayrı olması kaçağı devreden çıkarır.",o:[
+  ["Geçiyor",{ele:["akubozuk"]},"Akü sağlam."],["Geçmiyor",{kalan:["akubozuk","dengesiz"],cok:["akubozuk"]},"Akü enerjiyi tutamıyor."]]},
+ devirle:{s:"Devir arttıkça voltaj sürekli yükseliyor mu?",w:"Sağlam regülatör devir artsa da voltajı sabit tutar.",olc:1,ister:["regulator"],o:[
+  ["Yükseliyor, durmuyor",{cok:["regulator"],azal:["sarjsase","kisatur","kutup","gosterge"]},"Voltaj sınırlanmıyor."],["Bir değerde sabitleniyor",{azal:["regulator"]},"Regülatör ayarlıyor."]]},
+ ikiaku:{s:"İki aküyü ayrı ayrı ölç. Fark ne kadar?",w:"Seri akülerde toplam voltaj normal görünürken biri boş olabilir.",olc:1,ister:["dengesiz","tekaku","akubozuk"],o:[
+  ["0,3 V'tan fazla",{cok:["dengesiz","tekaku"],art:["akubozuk"]},"Yük iki aküye eşit dağılmıyor."],["Neredeyse eşit",{ele:["dengesiz","tekaku"]},"Aküler dengeli."],["12 V sistem, tek akü",{ele:["dengesiz","tekaku"]},"Bu araçta seri akü yok."]]},
+ ortauc:{s:"İki akünün arasındaki köprüye bağlı ek bir kablo var mı?",w:"Bu kablo 12 V'u tek aküden çeker.",ister:["tekaku"],o:[
+  ["Var",{kalan:["tekaku"]},"Yük yalnız bir aküye biniyor."],["Yok",{ele:["tekaku"]},"Tek aküden çekim yok."]]},
+ sesne:{s:"Ses ne zaman çıkıyor?",w:"Kayış yük altında, rulman ise sürekli ses yapar.",o:[
+  ["İlk çalışmada veya yük binince, cırlama",{cok:["kayis"],azal:["rulman"]},"Kayış kaçırıyor."],["Sürekli uğultu veya hırıltı",{cok:["rulman"],azal:["kayis"]},"Dönen parçada rulman sesi var."]]},
+ kasnak:{s:"Motor durmuş, kayış çıkarılmışken kasnaklar elle pürüzsüz dönüyor mu?",w:"Rulmanı doğrudan sınar.",ister:["rulman"],o:[
+  ["Pürüzlü veya boşluklu",{kalan:["rulman"]},"Rulman bozuk."],["Pürüzsüz",{ele:["rulman"]},"Rulmanlar sağlam."]]},
+ gostergekars:{s:"Multimetre ile göstergedeki voltaj aynı mı?",w:"Önce ölçü aletine değil, göstergeye güvenilip güvenilmeyeceğini anlarsın.",olc:1,ister:["gosterge"],o:[
+  ["Aynı",{ele:["gosterge"]},"Gösterge doğru."],["Gösterge farklı, akü normal",{kalan:["gosterge"]},"Akü normal, gösterge yanlış okuyor."]]},
+ konum:{s:"Lambayı sürekli açık konumuna alınca yanıyor mu?",w:"Sürekli açık konum kapı müşürünü devreden çıkarır.",ister:["kapimus"],o:[
+  ["Yanıyor",{kalan:["kapimus"]},"Lamba ve besleme sağlam, müşür komut vermiyor."],["Yanmıyor",{ele:["kapimus"]},"Müşürle ilgisi yok."]]},
+ dimmerdene:{s:"Işık ayarını en yükseğe getir. Yandı mı?",w:"Kısılmış ayar arıza gibi görünür.",ister:["dimmer"],o:[
+  ["Yandı",{kalan:["dimmer"]},"Ayar kısıkmış."],["Yanmadı veya ayar yok",{azal:["dimmer"]},"Ayarla düzelmedi."]]}
+};
+SEBEP.parcakisa={a:"Lambanın veya duyun içinde kısa devre",h:"Lamba",n:"Su alan lamba veya bozuk duy, artıyı doğrudan şaseye bağlar.",k:"Lambaları tek tek takarak hangisinde sigortanın attığını bul.",o:"Lambayı veya duyu değiştir, su girişini kapat."};
+SEBEP.asiriyuk={a:"Devreye fazla yük bağlanmış",h:"Lamba",n:"Ek lambalar toplam akımı artırır. Watt'ı volta bölersen amper çıkar, bu sigortadan küçük olmalıdır.",k:"Devredeki lambaların watt'larını topla, sistem voltajına böl.",o:"Ek lambalara ayrı sigorta ve röle ile yeni hat çek. Sigortayı büyütme."};
+SEBEP.komutkisa={a:"50 kablosu başka bir artı hatta değiyor",h:"Kumanda",n:"Yalıtımı eriyen kumanda kablosu sürekli artıya değerse marş komutsuz döner.",k:"Röle sökülüyken 50 ucunda hâlâ gerilim varsa kablo başka yerden besleniyordur.",o:"Kabloyu ayır, onar ve yalıt."};
+SEBEP.mroleyap={a:"Marş rölesi yapışık",h:"Röle",n:"Röle kontağı kaynarsa anahtar bırakılsa da solenoid beslenmeye devam eder.",k:"Röleyi sök, marş duruyorsa röle veya öncesi takılıdır.",o:"Röleyi değiştir."};
+
+// Belirtiler. s: {sebep: başlangıç ağırlığı}, q: soruların sırası, kim: hangi tür profilinde öne çıkar, par: soru metnindeki boşluklar
+const BELIRTI = [];
+const YOL=["yol"], HER=["yol","saha"], ARKA=YOL;
+const ekle=(id,ad,grup,z,kim,s,q,par={},ara="")=>BELIRTI.push({id,ad,grup,z,kim,s,q,par,ara});
+const S_TEK={ampul:10,sigorta:7,soket:6,sase:5,kablo:3,modul:3,kontrol:2,ortak:1.5,kisa:1};
+const Q_TEK=["karsi","komsu","tip","tel","sigorta","yenisig","soketgoz","uc","deneme","sasetest","siguc","surek"];
+const S_IKI={sigorta:8,role:6,anahtar:5,kontrol:4,ampul2:3,ortaksase:3,kabloort:3,kisa:1.5};
+const Q_IKI=["oburfar","sigorta","yenisig","roleses","roledegis","kumanda","ortakuc","sasekayip"];
+const buyuk=t=>t[0].toLocaleUpperCase("tr")+t.slice(1);
+// Tek lamba belirtilerini üretir: aynı devre kuralı bütün lambalara uygulanır
+function yanli(id,ad,cogul,grup,kim,komsu,iki,ek={}){
+ for(const [y,o] of [["sol","sağ"],["sağ","sol"]])
+  ekle(`${id}-${y==="sol"?"sol":"sag"}`,`${buyuk(y)} ${ad} yanmıyor`,grup,"lamba",kim,{...S_TEK},Q_TEK,{es:`${buyuk(o)} ${ad}`,komsu,iki:`${id}-iki`,lamba:buyuk(`${y} ${ad}`)},ek.ara);
+ const s={...S_IKI,...ek.s}; for(const k of ek.sil||[]) delete s[k];
+ ekle(`${id}-iki`,`${cogul} ikisi de yanmıyor`,grup,"lamba",kim,s,ek.q||Q_IKI,{komsu:buyuk(ek.obur||komsu),lamba:cogul,ac:ek.ac||"Lambayı açınca",komut:ek.komut||"Anahtar açıkken",...ek.par},ek.ara);
+}
+yanli("uzun","uzun far","Uzun farların","Farlar",YOL,"kısa far","",{ara:"uzunlar selektör far",q:["oburfar","selektor","ikaz",...Q_IKI.slice(1)]});
+yanli("kisa","kısa far","Kısa farların","Farlar",YOL,"uzun far","",{ara:"kısalar far"});
+yanli("onsis","ön sis farı","Ön sis farlarının","Farlar",YOL,"park lambası","",{ara:"sis",s:{sartyok:4},q:["sartkontrol",...Q_IKI]});
+yanli("gunduz","gündüz farı","Gündüz farlarının","Farlar",YOL,"park lambası","",{ara:"drl gündüz"});
+ekle("far-hic","Farların hiçbiri yanmıyor","Farlar","lamba",YOL,{anahtar:7,sigorta:6,role:6,anabes:4,kontrol:4,ortaksase:4,kabloort:3,kisa:1.5},Q_IKI,{komsu:"Park lambaları",lamba:"Farların",ac:"Farı açınca",komut:"Far anahtarı açıkken"},"uzun kısa far");
+ekle("far-soluk-tek","Tek far soluk yanıyor","Farlar","lamba",YOL,{sase:9,soket:8,kablo:3,modul:2},["soketgoz","komsu","sallama","sasetest2"],{komsu:"diğer lambalar"},"zayıf loş kısık");
+SORU.sasetest2={s:"Far açıkken farın şase ucu ile akü eksisi arasında kaç volt var?",w:"Sağlam şasede gerilim neredeyse sıfırdır. Görülen gerilim, fara ulaşamayan gerilimdir.",olc:1,ister:["sase"],n:"Soket takılı ve far yanıyor olmalı.",o:[["0,5 V'tan belirgin yüksek",{kalan:["sase"]},"Gerilim şase yolunda kayboluyor."],["Sıfıra yakın",{ele:["sase"]},"Şase sağlam, kayıp artı tarafında."]]};
+yanli("park","park lambası","Park lambalarının","Park ve plaka",ARKA,"stop lambası","",{ara:"pozisyon kuyruk lambası",obur:"kısa far"});
+ekle("plaka","Plaka lambası yanmıyor","Park ve plaka","lamba",ARKA,{ampul:10,soket:7,sase:5,kablo:3,modul:2,sigorta:2},["arkapark","tip","tel","soketgoz","uc","deneme","sasetest","siguc","surek"],{lamba:"Plaka lambası"});
+SORU.arkapark={s:"Arka park lambaları yanıyor mu?",w:"Plaka lambası çoğu araçta park lambasıyla aynı beslemeyi kullanır.",o:[["Yanıyor",{ele:["sigorta"]},"Ortak besleme çalışıyor, arıza plaka lambasının kendi kolunda."],["Onlar da yanmıyor",{git:"park-iki"},"Park devresi birlikte kesilmiş."]]};
+ekle("yan-isaret","Yan işaret lambası yanmıyor","Park ve plaka","lamba",ARKA,{ampul:7,soket:7,sase:6,kablo:4,modul:5},["komsu","tip","tel","soketgoz","uc","deneme","sasetest","surek"],{komsu:"diğer yan işaret lambaları",lamba:"Yan işaret lambası"},"yan ikaz marker tepe parmak");
+ekle("sinyal-sol-hic","Sol sinyallerin hiçbiri yanmıyor","Sinyal","lamba",YOL,{sinkol:7,kabloort:4,ampul2:3,ortaksase:3,kontrol:4,sigorta:2},["dortlu","sinses","sigorta","ortakuc","sasekayip"],{sinyer:"sol sinyaller",lamba:"Sinyal"},"sol taraf");
+ekle("sinyal-sag-hic","Sağ sinyallerin hiçbiri yanmıyor","Sinyal","lamba",YOL,{sinkol:7,kabloort:4,ampul2:3,ortaksase:3,kontrol:4,sigorta:2},["dortlu","sinses","sigorta","ortakuc","sasekayip"],{sinyer:"sağ sinyaller",lamba:"Sinyal"},"sağ taraf");
+ekle("sinyal-hepsi","Sinyallerin hiçbiri çalışmıyor","Sinyal","lamba",YOL,{sigorta:8,flasor:8,sinkol:4,dortlu:4,kontrol:3,kisa:1.5},["dortlu","sinses","sigorta","yenisig","flasuc"],{sinyer:"lambalar",lamba:"Sinyal"},"flaşör");
+ekle("sinyal-tek","Tek bir sinyal lambası yanmıyor","Sinyal","lamba",ARKA,{ampul:10,soket:7,sase:6,kablo:3,modul:3},["komsu","tip","tel","soketgoz","uc","deneme","sasetest","surek"],{komsu:"park veya stop lambası",lamba:"Sinyal lambası"},"sol sağ arka ön sinyal");
+ekle("sinyal-hizli","Sinyal çok hızlı yanıp sönüyor","Sinyal","lamba",ARKA,{ampul:10,yanlisampul:5,soket:4,sase:4,flasor:3},["hepsihizli","ledtak","tel","soketgoz"],{});
+ekle("sinyal-sabit","Sinyal yanıyor ama yanıp sönmüyor","Sinyal","lamba",YOL,{flasor:10,yanlisampul:4,kontrol:3},["ledtak","flasdegis"],{},"sabit sürekli");
+SORU.flasdegis={s:"Aynı tip sağlam bir flaşörle dene. Düzeldi mi?",w:"Yanıp sönmeyi flaşör sağlar.",o:[["Düzeldi",{kalan:["flasor"]},"Eski flaşör arızalı."],["Değişmedi",{ele:["flasor"]},"Flaşör sağlam."],["Ayrı flaşör yok",{ele:["flasor"],art:["kontrol"]},"Flaşör işini kontrol ünitesi yapıyor."]]};
+yanli("stop","stop lambası","Stop lambalarının","Stop ve geri vites",ARKA,"park lambası","",{ara:"fren lambası",sil:["anahtar"],s:{musur:9},ac:"Frene basınca",komut:"Frene basılıyken",q:["oburfar","sigorta","yenisig","pedal","roleses","roledegis","kumanda","ortakuc","sasekayip"],par:{musurtest:"Pedala basılıyken fren müşürünün girişinde ve çıkışında gerilim var mı?"}});
+ekle("stop-surekli","Stop lambaları sürekli yanıyor","Stop ve geri vites","lamba",YOL,{musur:10,roleyap:4,artikisa:3,kontrol:2},["musurcek","rolesok"],{musuradi:"Fren müşürünün"},"fren lambası sönmüyor");
+yanli("geri","geri vites lambası","Geri vites lambalarının","Stop ve geri vites",ARKA,"park lambası","",{ara:"geri lamba",sil:["anahtar"],s:{gerimus:10},ac:"Geriye takınca",komut:"Geri viteste",q:["oburfar","sigorta","yenisig","pedal","roleses","roledegis","kumanda","ortakuc","sasekayip"],par:{musurtest:"Geri viteste müşürün girişinde ve çıkışında gerilim var mı?"}});
+ekle("arka-sis","Arka sis lambası yanmıyor","Stop ve geri vites","lamba",ARKA,{sartyok:6,ampul:6,soket:5,sigorta:4,sase:4,anahtar:4,role:3,kablo:3,modul:3,kontrol:2,kisa:1},["sartkontrol","komsu","tip","tel","sigorta","yenisig","soketgoz","uc","deneme","sasetest","roledegis","siguc","surek"],{komsu:"park lambası",lamba:"Arka sis"},"sis");
+ekle("calisma-tek","Tek çalışma lambası yanmıyor","Çalışma ve tepe lambası","lamba",HER,{ampul:9,soket:7,sase:7,modul:5,kablo:4,sigorta:4,titresim:3,kisa:1},["komsu","tip","tel","sigorta","yenisig","soketgoz","uc","deneme","sasetest","siguc","surek"],{komsu:"diğer çalışma lambası",lamba:"Çalışma lambası"},"iş lambası projektör bom far");
+ekle("calisma-hepsi","Çalışma lambalarının hiçbiri yanmıyor","Çalışma ve tepe lambası","lamba",HER,{...S_IKI,sigorta:9,role:8},Q_IKI,{komsu:"Kabin lambası veya gösterge ışığı",lamba:"Çalışma lambalarının",ac:"Lambayı açınca",komut:"Anahtar açıkken"},"iş lambası projektör far");
+ekle("tepe","Tepe lambası yanmıyor","Çalışma ve tepe lambası","lamba",[...HER],{sigorta:7,ampul:6,modul:6,soket:7,sase:6,anahtar:4,kablo:4,kisa:1.5},["tip","tel","sigorta","yenisig","soketgoz","uc","deneme","sasetest","siguc","surek"],{lamba:"Tepe lambası"},"döner lamba çakar ikaz lambası");
+ekle("kabin","Kabin iç lambası yanmıyor","Kabin","lamba",HER,{ampul:9,kapimus:7,sigorta:6,soket:3,sase:3,kablo:2,modul:2,kisa:1},["konum","tip","tel","sigorta","yenisig","uc","deneme","sasetest","surek"],{lamba:"Kabin lambası"},"tavan lambası iç aydınlatma");
+ekle("gosterge-isik","Gösterge aydınlatması yanmıyor","Kabin","lamba",HER,{dimmer:8,sigorta:7,ampul:4,kontrol:4,anahtar:3,kisa:1},["dimmerdene","sigorta","yenisig"],{lamba:"Gösterge aydınlatması"},"panel ışığı kadran");
+ekle("hepsi-soluk","Bütün lambalar soluk yanıyor","Genel lamba sorunları","lamba",HER,{akuzayif:8,sarjdusuk:7,ortaksase:6},["motorla","aku_motor","sasekayip"],{},"zayıf loş kısık");
+ekle("titrek","Lamba titriyor veya gidip geliyor","Genel lamba sorunları","lamba",[...HER,"dorse"],{soket:9,sase:8,kablo:5,titresim:4,modul:2},["sallama","soketgoz","sasekayiptek"],{},"yanıp sönüyor temassızlık kesik");
+SORU.sasekayiptek={...SORU.sasetest2,s:"Lamba yanarken şase ucu ile akü eksisi arasında kaç volt var?",n:"Titreme sürerken ölç, değer oynuyorsa yüksek say."};
+ekle("karisik","Yanlış lamba yanıyor (örneğin frende sinyal yanıyor)","Genel lamba sorunları","lamba",YOL,{sase:10,artikisa:4,yanlisampul:4,soket:3},["sasekarisik","ledtak","soketgoz"],{},"karışık şase kaçağı ters");
+SORU.sasekarisik={s:"Lambanın gövdesini kısa bir kabloyla sağlam şaseye bağla. Düzeldi mi?",w:"Şasesi kopan lambada akım, dönüş yolu bulmak için başka lambaların içinden geçer. Ek kablo bu dönüş yolunu tamamlar.",n:"Yalnız şase tarafını bağla, kabloyu artı uca değdirme.",o:[["Düzeldi",{kalan:["sase"]},"Ek şase sorunu giderdi."],["Değişmedi",{ele:["sase"]},"Şase sağlam."]]};
+ekle("sigorta-atiyor","Lamba sigortası sürekli atıyor","Genel lamba sorunları","lamba",HER,{kisa:10,parcakisa:6,asiriyuk:4},["neanda","ekyuk","parcasok"],{},"sigorta yakıyor");
+ekle("ampul-sik","Ampuller sık yanıyor","Genel lamba sorunları","lamba",HER,{sarjyuksek:8,titresim:7,yanlisampul:4,soket:3},["aku_motor","ledtak","soketgoz","sallama"],{},"ampul dayanmıyor patlıyor");
+ekle("sonmuyor","Lamba kapatınca sönmüyor","Genel lamba sorunları","lamba",HER,{roleyap:8,anahtar:6,artikisa:4,kontrol:3},["rolesok","musurcek"],{musuradi:"Lamba anahtarının"},"kontak kapalı sürekli yanıyor");
+ekle("genel","Başka bir elektrikli parça çalışmıyor","Listede yoksa","lamba",[...HER,"dorse"],{sigorta:9,soket:6,parca:6,sase:5,role:5,anahtar:4,kablo:4,kontrol:2,kisa:1.5},["sigorta","yenisig","roleses","roledegis","soketgoz","uc","sasetest","siguc","surek"],{lamba:"Parçanın",ac:"Parçayı çalıştırınca"},"korna silecek kalorifer fan pompa motor listede yok diğer genel");
+// --- dorse
+const S_DHIC={fis:9,cekici:8,dsase:7,dkablo:4}, S_DISLEV={fis:8,cekici:7,dkablo:5,ampul2:3};
+ekle("dorse-hic","Dorsede hiçbir lamba yanmıyor","Dorse geneli","dorse",["kam","dorse"],S_DHIC,["digerdorse","spiral","fisuc","dsaseolc","kutu"],{},"römork treyler");
+ekle("dorse-islev","Dorsede tek işlev iki tarafta da yok","Dorse geneli","dorse",["kam","dorse"],S_DISLEV,["cekiciislev","digerdorse","spiral","fisuc","kutu"],{},"römork stop park sinyal geri treyler");
+SORU.cekiciislev={s:"Aynı işlev çekicinin kendi lambalarında çalışıyor mu?",w:"Çekici ve dorse aynı komutu kullanır, sigortaları ayrı olabilir.",o:[["Çalışıyor",{azal:["cekici"]},"Komut var. Çekicinin yalnız dorse çıkışı şüpheli kalır."],["Orada da yok",{kalan:["cekici"]},"Arıza dorsede değil. Çekicinin o lamba belirtisinden devam et."]]};
+ekle("dorse-tek","Dorsede tek lamba yanmıyor","Dorse geneli","dorse",["kam","dorse"],{ampul:9,soket:7,sase:6,dkablo:5,modul:5,fis:2},["dkarsi","komsu","tip","tel","soketgoz","uc","deneme","sasetest","spiral","kutu"],{komsu:"diğer lamba",lamba:"Dorse lambası"},"römork treyler sol sağ stop park sinyal geri sis plaka yan işaret");
+ekle("dorse-karisik","Dorse lambaları soluk veya karışık yanıyor","Dorse geneli","dorse",["kam","dorse"],{dsase:10,fis:6,ddagitim:4,sase:3},["dsaseolc","spiral","digerdorse","kutu"],{},"römork treyler şase");
+ekle("dorse-sigorta","Dorseyi takınca çekicinin sigortası atıyor","Dorse geneli","dorse",["kam","dorse"],{dkisa:9,fis:6,kisa:2},["dcek","spiraltek"],{},"römork treyler kısa devre");
+SORU.dkarsi={s:"Dorsenin diğer tarafındaki aynı lamba yanıyor mu?",w:"Diğer taraf çalışıyorsa çekici ve ortak şase çalışıyordur.",o:[["Yanıyor",{azal:["fis"]},"Diğer taraf çalıştığı için fiş daha az olası. Park ve sinyalde iki tarafın pini ayrıdır, bu yüzden elenmedi."],["O da yanmıyor",{git:"dorse-islev"},"İşlev iki tarafta da yok."],["Bu lambadan bir tane var",{},""]]};
+// --- marş
+const MARS="Marş", G=(id,ad,s,q,ara)=>ekle(id,ad,MARS,"mars",HER,s,q,{},ara);
+G("mars-ses-yok","Marşa basınca hiç ses yok",{akubos:8,kutup:7,emniyet:7,salter:6,kontak:4,mrole:4,msigorta:3,kablo50:3,ecu:3,solenoid:3,motorsase:2},["gosterge","kararma","emniyetdene","kilit","akuolc","msigortabak","mroledegis","uc50","kutupolc","eksikayip","solcikis","cikis50","rolebob"],"marş basmıyor çalışmıyor tepki yok");
+G("mars-tik","Tek tık sesi geliyor, marş dönmüyor",{akubos:8,kutup:7,solenoid:6,marsmot:5,anakablo:4,motorsase:4,sikisik:2},["kararma","akuolc","takviye","kutupolc","artikayip","eksikayip","solcikis","elle"],"marş basmıyor tak sesi");
+G("mars-tikirti","Hızlı tıkırtı geliyor, marş dönmüyor",{akubos:10,kutup:7,motorsase:3,salter:2,solenoid:2},["akuolc","takviye","kutupolc","eksikayip"],"tık tık tık marş basmıyor");
+G("mars-yavas","Marş yavaş dönüyor",{akubos:9,kutup:7,motorsase:5,marsmot:5,anakablo:4,sarjdusuk:3,kalin:3},["soguk","akuolc","takviye","kutupolc","artikayip","eksikayip"],"ağır zor çeviriyor");
+G("mars-doner","Marş dönüyor ama motor çalışmıyor",{yakit:8,stopsel:6,acil:4,krank:4,ecu:4,ecubes:4,onisit:3},["acilbak","kilit","soguk","duman","pompa","arizalamba","devir","stopuc"],"motor almıyor çalışmıyor");
+G("mars-bosa","Marş motoru boşa dönüyor, motoru çevirmiyor",{disli:10,volan:5},["kavrama","sokbak"],"vınlıyor sıyırıyor bendiks");
+G("mars-birakmiyor","Anahtarı bırakınca marş durmuyor",{solyap:7,mroleyap:6,kontak:5,disli:3,komutkisa:2},["rolecek","kablo50cek","anahtarcek"],"marş takılı kaldı");
+G("mars-bazen","Marş bazen basıyor, bazen basmıyor",{kutup:8,emniyet:6,solenoid:6,marsmot:6,kontak:4,mrole:4,kablo50:4,motorsase:4,akubos:3},["tikvarmi","emniyetdene","vurma","mroledegis","kutupolc","eksikayip","uc50"],"kararsız ara sıra");
+G("mars-sicak","Motor sıcakken marş basmıyor",{marsmot:8,solenoid:7,kutup:4,motorsase:4,anakablo:4,kablo50:4},["tikvarmi","uc50","artikayip","eksikayip","solcikis"],"ısınınca");
+// --- şarj
+const SG=(id,ad,s,q,ara)=>ekle(id,ad,"Şarj","sarj",HER,s,q,{},ara);
+SG("sarj-lamba","Motor çalışırken şarj lambası yanıyor",{kayis:8,regulator:7,alternator:7,bplus:3,sarjsig:3,dkisad:3,sarjsase:2},["kayisbak","sarjolc","bolc","sarjsaseolc","acolc","dplus"],"akü lambası ikaz");
+SG("aku-bosaliyor","Akü sürekli boşalıyor",{akubozuk:8,kacak:7,alternator:5,kayis:4,regulator:4,kisatur:4,bplus:3,ikazdev:2,sarjsig:2,dengesiz:3},["bekleme","kayisbak","lambakontak","sarjolc","bolc","ikiaku","kacakolc","acolc","akutest"],"sabah basmıyor akü bitiyor");
+SG("sarj-dusuk","Şarj voltajı düşük",{kayis:7,regulator:7,alternator:7,bplus:5,sarjsase:4,ikazdev:3,sarjsig:3,kisatur:3,gosterge:2,akubozuk:2},["gostergekars","kayisbak","lambakontak","bolc","sarjsaseolc","acolc","devirle"],"az şarj ediyor voltmetre");
+SG("sarj-yuksek","Şarj voltajı yüksek veya akü kaynıyor",{regulator:10,sens:4,akubozuk:4,sarjsase:3,dengesiz:3,gosterge:1.5},["gostergekars","sarjolc","devirle","sarjsaseolc","ikiaku","akutest"],"fazla şarj su kaybediyor koku");
+SG("sarj-lamba-yok","Kontak açıkken şarj lambası hiç yanmıyor",{ikazdev:10,regulator:4,alternator:2},["ikazsase"],"akü lambası sönük");
+SORU.ikazsase={s:"Motor durmuş, kontak açıkken D+ kablosunu alternatörden ayırıp ucunu şaseye değdir. Lamba yandı mı?",w:"Eski tip lambalı devrede şase, lambanın dönüş yoludur. Lamba yanarsa kablo ve lamba sağlamdır.",n:"Yalnız ince D+ kablosu için geçerlidir. Kalın B+ kablosunu asla şaseye değdirme. Alternatörü kontrol ünitesi veya veri hattı yönetiyorsa bu testi yapma, “Atla” seç.",o:[["Yandı",{ele:["ikazdev"]},"Lamba ve kablo sağlam, arıza alternatörün içinde."],["Yanmadı",{kalan:["ikazdev"]},"Lamba, sigorta veya kablo kopuk."]]};
+SG("sarj-oynak","Voltaj oynuyor, farlar bir parlak bir soluk",{regulator:8,kutup:6,bplus:5,kayis:5,sarjsase:5,alternator:4,gosterge:2},["gostergekars","kayisbak","kutupgev","bolc","sarjsaseolc","devirle","acolc"],"dalgalanıyor titriyor");
+SORU.kutupgev={s:"Motor durmuşken akü başlıklarını elle oynat. Gevşek veya oksitli mi?",w:"Gevşek kutup, şarjı kesip yeniden bağlar.",ister:["kutup"],n:"Motor çalışırken kutup başını oynatma.",o:[["Gevşek veya oksitli",{cok:["kutup"]},"Temas kesilip geliyor olabilir."],["Sıkı ve temiz",{ele:["kutup"]},"Kutup başları sağlam."]]};
+SG("sarj-ses","Alternatör tarafından ses veya yanık kokusu geliyor",{kayis:9,rulman:7,alternator:3},["sesne","kayisbak","kasnak"],"cırlıyor ötüyor uğultu");
+SG("aku-dengesiz","24 V sistemde akülerden biri boşalıyor veya kaynıyor",{dengesiz:9,tekaku:6,akubozuk:6},["ikiaku","ortauc","akutest"],"seri iki akü");
+
+// Teşhis motoru: arayüzü bilmez, yalnız veriyle çalışır.
+// Fikir: her sebebin bir puanı var. Yanıt ya sebebi temize çıkarır ya da puanını çarpar. Liste her yanıtta baştan hesaplanır,
+// bu yüzden bir yanıtı geri almak için ayrıca "ters işlem" yazmaya gerek yoktur.
+const KAT={cok:10,art:4,azal:.25};
+const belirtiBul=id=>BELIRTI.find(b=>b.id===id);
+const doldur=(t,p)=>t.replace(/\{(\w+)\}/g,(_,k)=>p[k]??"");
+function hesapla(b,yanitlar){
+ const st={}; let sira=0;
+ for(const [id,w] of Object.entries(b.s)) st[id]={id,puan:w,sira:sira++,elendi:null};
+ yanitlar.forEach((y,i)=>{
+  if(y.o==null) return; // atlandı
+  const e=SORU[y.q].o[y.o][1];
+  for(const c of Object.values(st)){
+   if(c.elendi===null&&((e.ele&&e.ele.includes(c.id))||(e.kalan&&!e.kalan.includes(c.id)))) c.elendi=i;
+   for(const k in KAT) if(e[k]&&e[k].includes(c.id)) c.puan*=KAT[k];
+  }
+ });
+ const hepsi=Object.values(st), acik=hepsi.filter(c=>c.elendi===null).sort((a,c)=>c.puan-a.puan||a.sira-c.sira);
+ const enust=acik.length?acik[0].puan:0;
+ for(const c of acik) c.derece=c.puan>=enust*.6?2:c.puan>=enust*.15?1:0;
+ return {acik,elenen:hepsi.filter(c=>c.elendi!==null),soru:siradaki(b,yanitlar,acik)};
+}
+// Sıradaki soru: sorulmamış, ön şartı uyan ve en az bir şüpheliyi etkileyebilen ilk soru
+function siradaki(b,yanitlar,acik){
+ if(acik.length<2) return null;
+ const var_=new Set(acik.map(c=>c.id));
+ for(const q of b.q){
+  const s=SORU[q];
+  if(yanitlar.some(y=>y.q===q)) continue;
+  if(s.ister&&!s.ister.some(x=>var_.has(x))) continue;
+  if(s.sonra&&!yanitlar.some(y=>y.q===s.sonra[0]&&y.o===s.sonra[1])) continue;
+  const etkili=s.o.some(([,e])=>e.git||(e.kalan&&acik.some(c=>!e.kalan.includes(c.id)))||["ele","art","cok","azal"].some(k=>e[k]&&e[k].some(x=>var_.has(x))));
+  if(etkili) return q;
+ }
+ return null;
+}
+
+{
+const $=s=>document.querySelector(s), E=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const KAYIT="ariza-teshis-1";
+let D={ekran:"ana",y:[]};
+try{const k=JSON.parse(localStorage.getItem(KAYIT)); if(k&&(k.ekran!=="teshis"||(belirtiBul(k.b)&&k.y.every(y=>SORU[y.q]&&(y.o==null||SORU[y.q].o[y.o]))))) D=k}catch{}
+const kaydet=()=>{try{localStorage.setItem(KAYIT,JSON.stringify(D))}catch{}};
+const turBul=id=>{for(const g of TURLER)for(const a of g.alt)for(const t of a.tur)if(t[0]===id)return{id,ad:t[1],p:t[2],ek:t[3]||{},g}; return{id:"yok",ad:"Tür seçilmedi",p:"",ek:{},g:null}};
+const sade=t=>t.toLocaleLowerCase("tr").replace(/[ışğüöçâ]/g,c=>({ı:"i",ş:"s",ğ:"g",ü:"u",ö:"o",ç:"c",â:"a"}[c]));
+const GUVEN={lamba:"Lambayı ve soketi sökmeden önce kapat, halojen ampulün soğumasını bekle.",dorse:"Dorsenin altına girmeden önce aracı sabitle ve takoz koy.",mars:"Vites boşta, park freni çekili, araç takozlu olsun. Ataşmanı yere indir. Kablo sökmeden önce akünün eksisini ayır.",sarj:"Motor çalışırken akü kablosunu sökme. Kayış ve pervaneden uzak dur. Akü yanında kıvılcım çıkarma."};
+
+// --- gezinme: telefonun geri tuşu bir önceki ekrana döner
+let derin=0;
+function ustEkran(){const e=D.ekran;
+ if(e==="teshis"){D.ekran="belirti"}else if(e==="belirti"){D.ekran=D.tur==="yok"?"ana":"tur"}else if(e==="mantik"){D.ekran=D.onceki||"ana"}else D.ekran="ana"}
+function git(y){Object.assign(D,y);try{history.pushState({n:++derin},"")}catch{derin=0}ciz(true)}
+function geri(){if(derin>0)history.back();else{ustEkran();ciz(true)}}
+addEventListener("popstate",()=>{if(derin>0)derin--;if(D.ekran!=="ana"){ustEkran();ciz(true)}});
+
+// --- ekranlar
+const bas=(baslik,alt,ek="")=>`<div class="ic"><div class="bar">${D.ekran==="ana"?"<b>Arıza teşhis</b>":`<button data-is="geri">‹ Geri</button>`}${D.ekran==="mantik"?"":`<button data-is="mantik">Nasıl çalışır?</button>`}</div>${alt?`<p class="alt">${E(alt)}</p>`:""}<h1 tabindex="-1">${E(baslik)}</h1>${ek}</div>`;
+const EKRAN={
+ ana(){const son=D.sonTur&&turBul(D.sonTur);
+  return[bas("Hangi araçta arıza var?"),`<div class="ic">${son?`<button class="sec son" data-tur="${son.id}">${E(son.ad)} ile devam et<small>Son seçtiğin tür</small></button>`:""}${TURLER.map((g,i)=>`<button class="sec buyuk" data-grup="${i}">${E(g.ad)}<small>${E(g.alt.length>1?g.alt.map(a=>a.ad).join(", "):g.alt[0].tur.map(t=>t[1]).join(", "))}</small></button>`).join("")}<button class="sec" data-tur="yok">Aracım listede yok<small>Tür seçmeden belirtiye geç</small></button><p class="soluk" style="margin-top:20px">Sürüm ${E(SURUM)}. Kapsam: aydınlatma, marş ve şarj.</p></div>`]},
+ tur(){const g=TURLER[D.grup??0];
+  return[bas("Türü seç",g.ad),`<div class="ic">${g.alt.map(a=>`<h2>${E(a.ad)}</h2>${a.tur.map(t=>`<button class="sec" data-tur="${t[0]}">${E(t[1])}</button>`).join("")}`).join("")}<button class="sec" data-tur="yok" style="margin-top:14px">Listede yok</button></div>`]},
+ belirti(){const t=turBul(D.tur);
+  return[bas("Belirti ne?",t.ad),`<div class="ic">${t.ek.not?`<p class="not"><b>Önce oku.</b> ${E(t.ek.not)}</p>`:""}<input type="search" id="ara" placeholder="Örnek: sol uzun far" aria-label="Belirti ara" autocomplete="off" value="${E(D.ara||"")}"><div id="liste"></div></div>`]},
+ teshis(){const b=belirtiBul(D.b),r=hesapla(b,D.y),t=turBul(D.tur),z=ZINCIR[b.z];
+  const hal=z.map(h=>{const a=r.acik.filter(c=>SEBEP[c.id].h===h),e=r.elenen.some(c=>SEBEP[c.id].h===h);return a.length?(a.some(c=>c.derece===2)?["s2","güçlü şüpheli"]:["s1","şüpheli"]):e?["t","temize çıktı"]:["y","bu belirtide aranmıyor"]});
+  const zin=`<ul class="zincir k${z.length}" aria-label="Devre halkaları">${z.map((h,i)=>`<li class="${hal[i][0]}"><i></i>${E(h)}<span class="gizli">, ${hal[i][1]}</span></li>`).join("")}</ul>`;
+  const dl=c=>{const s=SEBEP[c.id];return`<dl><dt>Neden olur?</dt><dd>${E(s.n)}</dd><dt>Nasıl kontrol edilir?</dt><dd>${E(s.k)}</dd><dt>Ne yapılır?</dt><dd>${E(s.o)}</dd></dl>`};
+  const et=["Zayıf olasılık","Olası","Önce buna bak"], tek=r.acik.length===1, sonY=D.y.filter(y=>y.o!=null).at(-1);
+  let h=`<div class="ic">`;
+  if(!r.acik.length) h+=`<div class="sonuc"><h2>Yanıtlar tek bir arızayla açıklanamıyor</h2><p>İki arıza bir arada olabilir ya da bir ölçüm yanıltmış olabilir. Emin olmadığın yanıtı aşağıdan sil. Liste kendini yeniler.</p></div>`;
+  else if(tek) h+=`<div class="sonuc"><p>Geriye tek sebep kaldı</p><h2>${E(SEBEP[r.acik[0].id].a)}</h2>${dl(r.acik[0])}<dl><dt>Onardıktan sonra</dt><dd>Aynı belirtiyi yeniden dene. Sürüyorsa ikinci bir arıza vardır, yanıtları temizleyip baştan başla.</dd></dl></div>`;
+  else h+=`<h2>${r.acik.length} olası sebep</h2>${sonY?`<p class="soluk">${E(SORU[sonY.q].o[sonY.o][2])}</p>`:`<p class="soluk">Kontrol sırasına göre. Ayrıntı için sebebe dokun.</p>`}${r.acik.map((c,i)=>`<details class="sb d${c.derece}" data-c="${c.id}"><summary><span class="no">${i+1}</span><span class="ad">${E(SEBEP[c.id].a)}</span><span class="et">${et[c.derece]}</span></summary>${dl(c)}</details>`).join("")}${r.soru?"":`<p class="not" style="margin-top:14px;background:var(--yuz)">Bu belirti için sorular bitti. Kalan sebepleri yukarıdaki sırayla kontrol et.</p>`}`;
+  if(r.soru){const q=SORU[r.soru];
+   h+=`</div><section class="soru" aria-label="Listeyi daraltan soru"><p class="tur">${q.olc?"Ölçüm":"Listeyi daralt"}</p><h3>${E(doldur(q.s,b.par))}</h3>${q.n?`<p class="olc">${E(q.n)}</p>`:""}<div class="cev">${q.o.map((o,i)=>`<button data-o="${i}">${E(o[0])}</button>`).join("")}<button class="at" data-o="">Atla</button></div><details><summary>Bunu neden soruyor?</summary><p>${E(q.w)}</p></details></section><div class="ic">`}
+  if(r.elenen.length) h+=`<h2>Temize çıkanlar</h2>${r.elenen.map(c=>`<details class="sb el"><summary><span class="ad">${E(SEBEP[c.id].a)}</span><span class="et">Neden?</span></summary><dl><dd>${E(SORU[D.y[c.elendi].q].o[D.y[c.elendi].o][2])}</dd></dl></details>`).join("")}`;
+  if(D.y.length) h+=`<h2>Yanıtların</h2><ul class="yan">${D.y.map((y,i)=>`<li><b>${E(doldur(SORU[y.q].s,b.par))}</b>${y.o==null?"Atlandı":E(SORU[y.q].o[y.o][0])}<br><button class="duz" data-sil="${i}">Bu yanıtı sil</button></li>`).join("")}</ul><button class="duz" data-is="temizle">Bütün yanıtları temizle</button>`;
+  h+=`<h2>Güvenlik</h2><p class="soluk">${E(GUVEN[b.z])}</p>${t.ek.not?`<p class="soluk" style="margin-top:8px">${E(t.ek.not)}</p>`:""}</div>`;
+  return[bas(b.ad,t.ad,zin),h]},
+ mantik(){return[bas("Nasıl çalışır?"),`<div class="ic metin">
+  <h2>Devre bir zincirdir</h2><p>Akım aküden çıkar; sigorta, kumanda, röle, kablo ve soketten geçip lambaya ulaşır, şase üzerinden aküye döner. Tek halka koparsa akım durur. Uygulama her sebebi bu zincirin bir halkasına bağlar.</p>
+  <h2>Çalışan parça ortak halkaları aklar</h2><p>Sol uzun far yanmıyor ama sağ yanıyorsa, ikisini birden besleyen röle ve kumanda çalışıyordur. Uygulama onları listeden çıkarır. Birlikte kesilen lambalarda ise ortak halka öne çıkar.</p>
+  <h2>Her sebebin bir puanı vardır</h2><p>Başlangıç puanı, sık görülen ve kolay kontrol edilen sebepte yüksektir. Bu puanlar ölçülmüş istatistik değil, kontrol sırası için verilmiş tahminlerdir. Yanıtın bir sebebi destekliyorsa puanı 4 veya 10 ile çarpılır, zayıflatıyorsa 4'e bölünür. Kesin kanıt varsa sebep elenir. Liste puana göre sıralanır.</p>
+  <h2>Ölçüm devreyi ikiye böler</h2><p>Zincirin ortasında gerilim varsa arıza ondan sonradır, yoksa öncedir. Her doğru ölçüm şüphelilerin yaklaşık yarısını eler. Bu yüzden parça değiştirerek denemekten hızlıdır.</p>
+  <h2>Gerilim kaybı neden ölçülür?</h2><p>Paslı bir bağlantı dirençtir. Akım geçerken gerilimin bir kısmı orada kaybolur (V = I × R). Akım yoksa kayıp da görünmez. Bu yüzden ölçümler lamba yanarken veya marşa basılırken yapılır.</p>
+  <h2>Sınırı</h2><p>Uygulama tek arıza olduğunu varsayar. İki arıza bir aradaysa yanıtlar çelişir ve uygulama bunu söyler. Verilen volt değerleri genel değerlerdir. Aracının servis kitabındaki değer farklıysa onu kullan.</p>
+  <h2>İnternetsiz çalışma ve güncelleme</h2><p>Bütün belirti ve sebepler uygulamanın içindedir, sunucuya bir şey gönderilmez. Seçimlerin yalnız bu telefonda saklanır.</p><p class="soluk">Sürüm ${E(SURUM)}</p></div>`]}
+};
+function listele(){const t=turBul(D.tur),kel=sade(D.ara||"").split(/\s+/).filter(Boolean);
+ const uygun=b=>{const m=b.z==="mars"||b.z==="sarj";if(m&&(t.ek.marsYok||t.p==="dorse"))return false;
+  if(!t.p||D.hepsi)return true;return b.kim.includes(t.p)||(t.g.id==="kamyon"&&b.kim.includes("kam"))};
+ const bul=b=>{const m=sade(b.ad+" "+b.grup+" "+b.ara);return kel.every(k=>m.includes(k))};
+ let l=BELIRTI.filter(b=>uygun(b)&&(b.id==="genel"||bul(b)));
+ const bos=kel.length&&!l.some(b=>b.id!=="genel"); let baska=[];
+ if(bos) baska=BELIRTI.filter(b=>b.id!=="genel"&&!uygun(b)&&bul(b));
+ const gr=[...new Set(l.map(b=>b.grup))].sort((a,b)=>(a==="Listede yoksa")-(b==="Listede yoksa")), dug=b=>`<button class="sec" data-b="${b.id}">${E(b.ad)}</button>`;
+ $("#liste").innerHTML=(bos?`<p class="soluk" style="margin-top:14px">${baska.length?"Bu tür için listede yok. Diğer türlerde şunlar var:":"Bu sözcüklerle belirti bulunamadı. Daha kısa yaz veya aşağıdaki genel kontrolü seç."}</p>${baska.map(dug).join("")}`:"")
+  +gr.map(g=>`<h2>${E(g)}</h2>${l.filter(b=>b.grup===g).map(dug).join("")}`).join("")
+  +(t.p&&!D.hepsi?`<button class="duz" data-is="hepsi" style="margin-top:14px">Bütün belirtileri göster</button>`:"")}
+function ciz(yeni){const acik=[...document.querySelectorAll(".sb[open][data-c]")].map(e=>e.dataset.c),[b,g]=EKRAN[D.ekran]();
+ $("header").innerHTML=b;$("main").innerHTML=g;if(D.ekran==="belirti")listele();
+ if(yeni){scrollTo(0,0);$("h1").focus({preventScroll:true})}else for(const c of acik)$(`.sb[data-c="${c}"]`)?.setAttribute("open","");
+ kaydet()}
+const IS={geri,mantik:()=>git({onceki:D.ekran,ekran:"mantik"}),hepsi:()=>{D.hepsi=true;listele();kaydet()},temizle:()=>{D.y=[];ciz(true)}};
+document.addEventListener("click",ev=>{const n=ev.target.closest("button");if(!n)return;const d=n.dataset;
+ if(d.is)IS[d.is]?.();
+ else if(d.grup)git({ekran:"tur",grup:+d.grup});
+ else if(d.tur){const t=turBul(d.tur);git({ekran:"belirti",tur:d.tur,sonTur:t.g?d.tur:D.sonTur,grup:t.g?TURLER.indexOf(t.g):D.grup,ara:"",hepsi:false})}
+ else if(d.b)git({ekran:"teshis",b:d.b,y:[]});
+ else if(d.sil){D.y.splice(+d.sil,1);ciz()}
+ else if("o" in d){const b=belirtiBul(D.b),q=hesapla(b,D.y).soru,o=d.o===""?null:+d.o,g=o!=null&&SORU[q].o[o][1].git;
+  if(g){D.b=doldur(g,b.par);D.y=[]}else D.y.push({q,o});ciz();scrollTo(0,0)}});
+document.addEventListener("input",ev=>{if(ev.target.id==="ara"){D.ara=ev.target.value;listele();kaydet()}});
+ciz(true);
+
+// --- internetsiz çalışma ve güncelleme (yalnız kurulabilir sürümde)
+if(self.PWA&&"serviceWorker" in navigator){let yenile=false;
+ const sor=w=>{const h=$(".haber");h.hidden=false;h.querySelector("button").onclick=()=>{yenile=true;w.postMessage("gec")}};
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(yenile)location.reload()});
+ navigator.serviceWorker.register("sw.js").then(r=>{if(r.waiting&&navigator.serviceWorker.controller)sor(r.waiting);
+  r.addEventListener("updatefound",()=>{const w=r.installing;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)sor(w)})});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{});
+}
+}
+
+</script></body></html>
