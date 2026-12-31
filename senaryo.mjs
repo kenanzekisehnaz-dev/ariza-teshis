@@ -1,7 +1,7 @@
 // Senaryo sınaması: her sebep için "gerçek arıza bu olsaydı" diye yanıt verir, motorun ona ulaşıp ulaşmadığına bakar.
 import fs from "node:fs";
 const src=["veri-turler","veri-sebepler","veri-sorular","veri-belirtiler","veri-paket1","veri-paket2","veri-paket3","veri-gozlem","veri-tur","motor"].map(f=>fs.readFileSync(new URL(`src/${f}.js`,import.meta.url),"utf8")).join("\n");
-const M=new Function(src+";return{SEBEP,BELIRTI,SORU,GOZLEM,ACIKLA,KIMLIK,AYNI,BK,TUR,turlar,turEtki,turBulAday,kodAday,siradaki,hesapla,sonuc,sebMetin,sistemAd,doldur,B_ID,GOZ_AD}")();
+const M=new Function(src+";return{SEBEP,BELIRTI,SORU,GOZLEM,ACIKLA,KIMLIK,AYNI,BK,TUR,turlar,turEtki,turBulAday,kodAday,AYAR,siradaki,hesapla,sonuc,sebMetin,sistemAd,doldur,B_ID,GOZ_AD}")();
 const {SORU,B_ID,BK,AYNI,KIMLIK,GOZLEM,ACIKLA}=M;
 const kk=(b,l)=>l.flatMap(id=>BK[b][id]||AYNI[id]||[id]);
 // gerçek sebebi k olan bir aracın soruya vereceği yanıt; k hakkında söyleyecek şeyi yoksa null (bilmiyorum)
@@ -18,7 +18,7 @@ export function oyna(sec,ks,{log,en=14,kos=[],bas=[]}={}){const yan=[...bas];let
  return{r,yan}}
 // Toplu kontrolleri gerçek arızaya göre yanıtlar: kusur o kontrolde bulunuyorsa bulur, yoksa sınanan grubu eler
 export function toplu(sec,ks,kos=[],log){const yan=[],iz=[M.hesapla(sec,[],kos).acik.length];for(let tur=0;tur<3;tur++){const r=M.siradaki(sec,yan,kos);if(r.bit)break;const l=M.turlar(sec,yan,kos,r);if(!l.length)break;
-  for(const x of l){const T=M.TUR[x.t],bul=M.turBulAday(x.t,r.acik).find(h=>ks.includes(h.k)),kod=T.kod&&ks.map(k=>KIMLIK[k].b).find(b=>M.kodAday(r.acik).includes(b)&&!ACIKLA[ks[0]]);
+  for(const x of l){const T=M.TUR[x.t],bul=M.turBulAday(x.t,r.acik).find(h=>ks.includes(h.k)),kod=T.kod&&ks.map(k=>KIMLIK[k].b).find(b=>M.kodAday(r.acik,T.kod).includes(b)&&!ACIKLA[ks[0]]&&(!T.olcum||/^(sensor|skablo)$/.test(KIMLIK[ks[0]].id)));
    if(bul){yan.push({t:x.t,k:bul.k});iz.push("BULUNDU")}
    else if(kod){yan.push({t:x.t,kod})}
    else{const o=T.s.findIndex((_,i)=>ks.every(k=>M.turEtki({t:x.t,o:i,b:x.b},M.hesapla(sec,[],kos).acik.find(h=>h.k===k)||{},kos)<=0));if(o<0)continue;yan.push({t:x.t,o,b:x.b})}

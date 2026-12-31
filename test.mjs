@@ -29,7 +29,7 @@ for(const k in ACIKLA){if(!KIMLIK[k])h("ortak sebep "+k);for(const o in ACIKLA[k
 for(const k of [...Object.values(AYNI).flat(),...Object.values(AYNI_B)]){kulSeb.add(k);if(!KIMLIK[k])h("kimlik "+k)}
 for(const k in ACIKLA)kulSeb.add(k);
 for(const c in KOSUL)for(const k in KOSUL[c][2])if(!KIMLIK[k]&&!SEBEP[k])h(`koşul ${c}: ${k}`);
-{const {TUR,TUR_YOK}=new Function(src+";return {TUR,TUR_YOK}")();for(const t in TUR){for(const k of [...TUR[t].bul,...TUR[t].s.flatMap(x=>[..."ele azal cok art".split(" ")].flatMap(n=>x[1][n]||[]))]){if(k==="gercek")h("toplu kontrol gerçek tehlikeyi eliyor");if(!SEBEP[k]&&!KIMLIK[k])h(`toplu ${t}: ${k}`)}}for(const l of Object.values(TUR_YOK))for(const o of l)if(!GOZLEM[o])h("toplu yok: "+o)}
+{const {TUR,TUR_YOK}=new Function(src+";return {TUR,TUR_YOK}")();for(const t in TUR){for(const k of [...TUR[t].bul,...TUR[t].s.flatMap(x=>[..."ele azal cok art".split(" ")].flatMap(n=>x[1][n]||[]))]){if(k==="gercek")h("toplu kontrol gerçek tehlikeyi eliyor");if(k!=="gercek"&&!SEBEP[k]&&!KIMLIK[k])h(`toplu ${t}: ${k}`)}}for(const l of Object.values(TUR_YOK))for(const o of l)if(!GOZLEM[o])h("toplu yok: "+o)}
 console.log("gözlem",Object.keys(GOZLEM).length);
 for(const q in SORU)if(!kulSoru.has(q))h("kullanılmayan soru "+q);
 for(const c in SEBEP)if(!kulSeb.has(c))h("kullanılmayan sebep "+c);

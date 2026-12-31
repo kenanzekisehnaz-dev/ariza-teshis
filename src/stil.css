@@ -115,3 +115,4 @@ h3.ara{font-size:15px;color:var(--soft);margin:16px 0 2px}
 .turk{border-bottom:1px solid var(--cizgi);padding:14px 0}.turk h3{margin:0;font-size:18px;line-height:1.25}.turk details summary{color:var(--mavi);font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}.turk ol{margin:0 0 12px;padding-left:22px;font-size:15px}.turk li{margin-bottom:5px}
 .turk .cev [aria-pressed=true]{background:var(--sari);color:var(--siyah);border-color:var(--siyah)}.turk .cev [aria-expanded=true]{background:var(--ink);color:var(--bg)}
 .bul{background:var(--yuz);border-radius:10px;padding:10px 14px;margin-top:10px}.bul>p:first-child{font-weight:700}.say{margin-bottom:4px}.tam{width:100%;text-align:center}
+.turk h3{display:flex;gap:10px;align-items:center}.turk h3 .no{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);font-size:15px}
